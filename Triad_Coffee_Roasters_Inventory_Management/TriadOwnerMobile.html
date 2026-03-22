@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Triad Coffee — Owner Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0E0C0A;--surf:#181410;--card:#1E1A16;--card2:#252018;
+  --b1:#2C2520;--b2:#3A322B;
+  --acc:#C8965A;--acc2:#E4B07A;--adim:rgba(200,150,90,0.13);
+  --gr:#4CAF7D;--grdim:rgba(76,175,125,0.13);
+  --rd:#E05252;--rddim:rgba(224,82,82,0.13);
+  --am:#F0A030;--amdim:rgba(240,160,48,0.13);
+  --tx:#F0EAE2;--tx2:#B0A090;--tx3:#6E6058;
+  --fh:'Playfair Display',Georgia,serif;--fb:'DM Sans',sans-serif;
+  --r:14px;--rs:8px;
+}
+html,body{height:100%;background:var(--bg);font-family:var(--fb);color:var(--tx);-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+input,select,textarea,button{font-family:var(--fb)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)!important}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fu{animation:fadeUp .3s ease both}
+.pulse{animation:pulse 2s ease-in-out infinite}
+.hs{-ms-overflow-style:none;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+
+/* App shell */
+#app{width:100%;max-width:430px;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+#header{display:flex;align-items:center;justify-content:space-between;padding:48px 16px 12px;background:linear-gradient(180deg,var(--surf) 0%,transparent 100%);flex-shrink:0}
+.logo-box{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center}
+#content{flex:1;overflow-y:auto;overflow-x:clip}
+#nav{display:flex;background:var(--surf);border-top:1px solid var(--b1);padding-bottom:env(safe-area-inset-bottom,10px);flex-shrink:0}
+.nav-btn{flex:1;padding:10px 4px 8px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--tx3);transition:color .2s;position:relative}
+.nav-btn.active{color:var(--acc2)}
+.nav-btn.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:2px;background:var(--acc);border-radius:0 0 2px 2px}
+.nav-label{font-size:9px;font-weight:400;letter-spacing:.03em}
+.nav-btn.active .nav-label{font-weight:600}
+.nav-dot{position:absolute;top:6px;right:calc(50% - 14px);width:7px;height:7px;border-radius:50%;background:var(--am);border:1.5px solid var(--surf)}
+
+/* Screen padding */
+.screen{padding:0 16px 80px;overflow-x:hidden}
+.screen-head{margin-bottom:14px}
+.screen-title{font-family:var(--fh);font-size:20px;font-weight:700}
+.screen-sub{font-size:12px;color:var(--tx3);margin-top:2px}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--b1);border-radius:var(--r);padding:13px 14px}
+.card-sm{background:var(--card);border:1px solid var(--b1);border-radius:var(--rs);padding:11px 14px}
+
+/* Grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+
+/* Badge */
+.badge{font-size:9px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:99px;text-transform:uppercase;white-space:nowrap;display:inline-block}
+.b-green{background:var(--grdim);color:var(--gr)}
+.b-red{background:var(--rddim);color:var(--rd)}
+.b-amber{background:var(--amdim);color:var(--am)}
+.b-accent{background:var(--adim);color:var(--acc2)}
+.b-gray{background:var(--b1);color:var(--tx3)}
+
+/* Btn */
+.btn{padding:10px 16px;border-radius:8px;border:none;color:#fff;font-weight:600;font-size:13px;cursor:pointer;font-family:var(--fb);display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:opacity .15s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-acc{background:var(--acc)}
+.btn-gr{background:var(--gr)}
+.btn-rd{background:var(--rd)}
+.btn-neutral{background:var(--b2)}
+.btn-outline-acc{background:transparent;border:1.5px solid var(--acc);color:var(--acc)}
+.btn-outline-n{background:transparent;border:1.5px solid var(--b2);color:var(--tx2)}
+.btn-sm{padding:6px 11px;font-size:11px}
+.btn-full{width:100%}
+.btn-row{display:flex;gap:8px}
+
+/* Inline action btns */
+.act-btn{padding:6px 0;border-radius:6px;border:none;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:opacity .15s;display:flex;align-items:center;justify-content:center;gap:4px}
+.act-btn:active{opacity:.7}
+.act-off{background:var(--rddim);color:var(--rd)}
+.act-on{background:var(--grdim);color:var(--gr)}
+.act-acc{background:var(--adim);color:var(--acc2)}
+.act-gray{background:var(--b1);color:var(--tx3)}
+.act-amber{background:var(--amdim);color:var(--am)}
+.act-icon{width:34px}
+
+/* Form */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--tx3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;background:var(--surf);border:1px solid var(--b2);border-radius:8px;color:var(--tx);font-size:13px;font-family:var(--fb)}
+.field textarea{resize:vertical}
+.field .err{font-size:11px;color:var(--rd);margin-top:4px}
+.req{color:var(--rd);margin-left:2px}
+.pin-wrap{position:relative}
+.pin-wrap input{padding-right:40px}
+.pin-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--tx3);display:flex;padding:4px}
+
+/* Toggle */
+.toggle{width:40px;height:22px;border-radius:11px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--gr)}
+.toggle.off{background:var(--b2)}
+.toggle-knob{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on .toggle-knob{left:21px}
+.toggle.off .toggle-knob{left:3px}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;background:var(--surf);padding:4px;border-radius:8px;margin-bottom:12px}
+.tab{flex:1;padding:7px 0;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--tx3);font-size:11px;font-weight:600;text-transform:capitalize;cursor:pointer;font-family:var(--fb);transition:all .2s}
+.tab.active{background:var(--card);border-color:var(--b1);color:var(--acc2)}
+
+/* Category chips */
+.chips{display:flex;gap:6px;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding:4px 16px 10px;margin:0 -16px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:6px 14px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .2s;white-space:nowrap;user-select:none}
+.chip.active{background:var(--acc);border:1px solid var(--acc);color:#fff}
+.chip.inactive{background:var(--card);border:1px solid var(--b1);color:var(--tx3)}
+
+/* Progress bar */
+.prog-wrap{height:5px;background:var(--b1);border-radius:3px;margin-bottom:8px}
+.prog-bar{height:100%;border-radius:3px;transition:width .5s ease}
+
+/* Avatar */
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;position:relative}
+.avatar-dot{position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;border:2px solid var(--card)}
+
+/* Stat card */
+.stat-card{background:var(--card);border:1px solid var(--b1);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.stat-label{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase}
+.stat-val{font-family:var(--fh);font-size:22px;font-weight:700;line-height:1}
+.stat-sub{font-size:11px;color:var(--tx3)}
+
+/* Divider */
+.divider{border:none;border-top:1px solid var(--b1);margin:8px 0}
+
+/* Modal overlay */
+.modal-overlay{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;justify-content:flex-end}
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+.modal-sheet{position:relative;background:var(--card);border-radius:20px 20px 0 0;max-height:91dvh;display:flex;flex-direction:column;animation:slideUp .28s ease both}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 14px;border-bottom:1px solid var(--b1);flex-shrink:0}
+.modal-title{font-family:var(--fh);font-size:17px;font-weight:700}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--tx3);padding:4px;display:flex}
+.modal-body{overflow-y:auto;flex:1;padding:16px 18px;-webkit-overflow-scrolling:touch}
+.modal-footer{padding:12px 18px 24px;border-top:1px solid var(--b1);flex-shrink:0}
+
+/* Confirm dialog */
+.confirm-overlay{position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;padding:0 24px}
+.confirm-bg{position:absolute;inset:0;background:rgba(0,0,0,.78)}
+.confirm-box{position:relative;background:var(--card);border:1px solid var(--b2);border-radius:16px;padding:22px 20px;width:100%;max-width:340px;animation:fadeUp .2s ease both}
+.confirm-msg{font-size:14px;font-weight:500;margin-bottom:18px;line-height:1.5;color:var(--tx)}
+
+/* Toast */
+#toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);z-index:200;border-radius:99px;padding:10px 20px;font-size:12px;font-weight:600;animation:fadeUp .25s ease both;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5);max-width:88vw;text-align:center;display:none}
+
+/* Notif dropdown */
+#notif-drop{position:absolute;top:96px;right:16px;z-index:60;background:var(--card);border:1px solid var(--b2);border-radius:var(--r);padding:12px;width:252px;box-shadow:0 8px 32px rgba(0,0,0,.6);animation:fadeUp .2s ease both;display:none}
+
+/* Alert banner */
+.alert-banner{background:linear-gradient(135deg,rgba(240,160,48,.15),rgba(224,82,82,.08));border:1px solid rgba(240,160,48,.3);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+
+/* Section header */
+.s-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.s-title{font-family:var(--fh);font-size:16px;font-weight:600}
+.s-btn{background:none;border:none;cursor:pointer;font-size:12px;color:var(--acc);font-weight:600;font-family:var(--fb);padding:4px 0}
+
+/* Chart */
+#week-chart{position:relative;height:120px;width:100%}
+#week-chart svg{width:100%;height:100%;overflow:visible}
+.chart-tooltip{position:absolute;background:var(--card2);border:1px solid var(--acc);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;color:var(--acc2);pointer-events:none;white-space:nowrap;transform:translate(-50%,-110%);z-index:10;display:none;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+
+/* Inventory log row */
+.log-row{background:var(--surf);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.log-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* Archive item */
+.arch-item{background:var(--surf);border:1px solid var(--b1);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+
+/* Date inputs */
+.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.date-lbl{font-size:10px;color:var(--tx3);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.date-in{width:100%;padding:8px 10px;background:var(--card);border:1px solid var(--b1);border-radius:8px;color:var(--tx);font-size:12px;font-family:var(--fb)}
+
+/* Info rows */
+.info-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--b1)}
+.info-lbl{font-size:12px;color:var(--tx3)}
+.info-val{font-size:13px;font-weight:500}
+
+/* Surface box */
+.surf-box{background:var(--surf);border-radius:8px;padding:10px 12px}
+
+/* Detail grid */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.detail-cell{background:var(--surf);border-radius:8px;padding:9px 11px}
+.detail-cell-lbl{font-size:10px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.detail-cell-val{font-size:13px;font-weight:500}
+
+/* Totals */
+.total-row{display:flex;justify-content:space-between}
+.total-row.big{font-size:16px;font-weight:700;color:var(--acc2)}
+.total-row.sm{font-size:12px;color:var(--tx3);margin-bottom:5px}
+
+/* ── LOGIN ───────────────────────────────────────────── */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.login-card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--b1);border-radius:20px;padding:28px 24px}
+.login-logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.login-brand{font-family:var(--fh);font-size:22px;font-weight:700;text-align:center;margin-bottom:2px}
+.login-sub{font-size:12px;color:var(--tx3);text-align:center;letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px}
+
+.login-field{margin-bottom:14px}
+.login-field label{display:block;font-size:11px;font-weight:600;color:var(--tx3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.login-field input{width:100%;padding:11px 14px;background:var(--surf);border:1px solid var(--b2);border-radius:10px;color:var(--tx);font-size:14px;font-family:var(--fb);transition:border-color .2s}
+.login-field input:focus{outline:none;border-color:var(--acc)}
+.login-pin-wrap{position:relative}
+.login-pin-wrap input{padding-right:44px;letter-spacing:.2em}
+.login-pin-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--tx3);display:flex;padding:4px}
+.login-btn{width:100%;padding:13px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--fb);letter-spacing:.02em;margin-top:4px;transition:opacity .2s}
+.login-btn:hover{opacity:.9}
+.login-btn:active{opacity:.8}
+.login-err{font-size:12px;color:var(--rd);text-align:center;margin-top:10px;min-height:18px}
+.login-hint{font-size:11px;color:var(--tx3);text-align:center;margin-top:14px;line-height:1.6}
+.login-hint span{color:var(--acc);font-weight:600}
+/* PIN boxes */
+.pin-boxes{display:flex;justify-content:center;gap:12px;margin:8px 0 6px}
+.pin-box{width:58px;height:58px;border-radius:12px;background:var(--surf);border:1.5px solid var(--b2);color:var(--tx);font-size:26px;font-weight:700;font-family:var(--fb);text-align:center;caret-color:transparent;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;outline:none}
+.pin-box:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(200,150,90,0.18)}
+.pin-box-hint{font-size:11px;color:var(--tx3);text-align:center;margin-bottom:6px}
+#user-chip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--b1);border-radius:99px;padding:5px 10px 5px 6px;cursor:pointer}
+#user-chip:hover{border-color:var(--b2)}
+.user-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+#user-name{font-size:11px;font-weight:600;color:var(--tx2);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div id="header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo-box">
+        <svg width="15"height="15"viewBox="0 0 24 24"fill="none"stroke="#fff"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M17 8h1a4 4 0 010 8h-1"/><path d="M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/><line x1="6"y1="2"x2="6"y2="4"/><line x1="10"y1="2"x2="10"y2="4"/><line x1="14"y1="2"x2="14"y2="4"/></svg>
+      </div>
+      <div>
+        <div style="font-family:var(--fh);font-size:14px;font-weight:700;line-height:1">Triad</div>
+        <div style="font-size:9px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase">Coffee Roasters</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="setScreen('audit')" style="background:var(--card);border:1px solid var(--b1);border-radius:99px;padding:7px;display:flex;cursor:pointer;color:var(--tx3)">
+        <svg width="19"height="19"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16"y1="13"x2="8"y2="13"/><line x1="16"y1="17"x2="8"y2="17"/></svg>
+      </button>
+      <button id="bell-btn" onclick="toggleNotif()" style="background:var(--card);border:1px solid var(--b1);border-radius:99px;padding:7px;display:flex;cursor:pointer;color:var(--tx3);position:relative">
+        <svg width="19"height="19"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span id="bell-dot" class="pulse" style="position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--am);border:1.5px solid var(--bg);display:none"></span>
+      </button>
+      <div id="user-chip" onclick="confirmLogout()" title="Logout">
+        <div class="user-avatar" id="user-avatar-initials">O</div>
+        <span id="user-name">Owner</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notif Dropdown -->
+  <div id="notif-drop"></div>
+
+  <!-- Content -->
+  <div id="content" onclick="closeNotif()"></div>
+
+  <!-- Bottom Nav -->
+  <div id="nav">
+    <button class="nav-btn active" data-key="dashboard" onclick="setScreen('dashboard')">
+      <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" data-key="sales" onclick="setScreen('sales')">
+      <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><rect x="2"y="5"width="20"height="14"rx="2"/><path d="M2 10h20M7 15h2M12 15h5"/></svg>
+      <span class="nav-label">Sales</span>
+    </button>
+    <button class="nav-btn" data-key="menu" onclick="setScreen('menu')">
+      <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h11"/><circle cx="19"cy="18"r="2"/><path d="M19 12v4"/></svg>
+      <span class="nav-label">Menu</span>
+    </button>
+    <button class="nav-btn" data-key="inventory" onclick="setScreen('inventory')">
+      <span style="position:relative">
+        <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+        <span id="inv-dot" class="nav-dot" style="display:none"></span>
+      </span>
+      <span class="nav-label">Inventory</span>
+    </button>
+    <button class="nav-btn" data-key="staff" onclick="setScreen('staff')">
+      <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9"cy="7"r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span class="nav-label">Staff</span>
+    </button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  TRIAD OWNER DASHBOARD — Connected to Web Database
+//  Set API_BASE to your XAMPP / server API folder URL
+// ════════════════════════════════════════════════════
+const API_BASE = 'YOUR_API_ADDRESS/Triad_2/api';
+//  ↑ Change this to match your server, e.g.:
+//    'http://localhost/Triad_2/api'       (XAMPP local)
+//    'https://yourdomain.com/Triad_2/api' (live server)
+
+// ── API Fetch Helper ─────────────────────────────────
+async function api(endpoint, method = 'GET', body = null, params = {}) {
+  let url = API_BASE + '/' + endpoint;
+  if (method === 'GET' && Object.keys(params).length)
+    url += '?' + new URLSearchParams(params).toString();
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body && method !== 'GET') opts.body = JSON.stringify(body);
+  try {
+    const res = await fetch(url, opts);
+    return await res.json();
+  } catch (e) {
+    console.error('[API]', endpoint, e);
+    return { success: false, message: 'Network error — check API_BASE in the file.' };
+  }
+}
+
+// FormData (multipart) API call — used for image uploads
+async function apiForm(endpoint, formData) {
+  const url = API_BASE + '/' + endpoint;
+  try {
+    const res = await fetch(url, { method: 'POST', body: formData });
+    return await res.json();
+  } catch (e) {
+    console.error('[API Form]', endpoint, e);
+    return { success: false, message: 'Network error — check API_BASE in the file.' };
+  }
+}
+
+// ── Field Normalizers (DB → Mobile format) ───────────
+function nStaff(r) { return { id:parseInt(r.id), first:r.first_name, last:r.last_name, email:r.email||'', phone:r.phone||'', role:r.role, pin:r.pin, schedule:r.schedule||'', status:r.status, joined:r.joined_date }; }
+function nStaffArch(r) { return { id:parseInt(r.id), original_id:parseInt(r.original_id)||0, first:r.first_name, last:r.last_name, email:r.email||'', phone:r.phone||'', role:r.role, pin:r.pin, schedule:r.schedule||'', status:r.status, joined:r.joined_date, archived_on:r.archived_on }; }
+function nMenu(r) { return { id:parseInt(r.id), name:r.name, cat:r.category, type:r.type, qty:r.qty, thresh:r.threshold, unit:r.unit, price:r.price, cost:r.cost, avail:!!r.available, desc:r.description||'', image_path:r.image_path }; }
+function nMenuArch(r) { return { id:parseInt(r.id), original_id:parseInt(r.original_id)||0, name:r.name, cat:r.category, type:r.type, qty:r.qty, thresh:r.threshold, unit:r.unit, price:r.price, cost:r.cost, desc:r.description||'', archived_on:r.archived_on }; }
+function nSale(r) { return { id:parseInt(r.id), customer:r.customer, cashier:r.cashier||'', otype:r.order_type, pay:r.payment, persons:r.persons||1, sub:r.subtotal, tax:r.tax, total:r.total, status:r.status, ts:r.created_at, items:r.items||[] }; }
+function _inferMobileCat(r){
+  const valid = ['sales','inventory','menu','staff','auth','system'];
+  if(r.category && valid.includes(r.category)) return r.category;
+  const m = (r.msg || '').toLowerCase();
+  if(/sale #|refund|order #|completed.*₱|₱.*dine|₱.*takeout/.test(m))              return 'sales';
+  if(/restock|restocked|inventory|stock|out of stock|marked.*available|marked.*unavail/.test(m)) return 'inventory';
+  if(/menu item|menu.*add|menu.*updat|menu.*archiv|menu.*restor|price|availab/.test(m)) return 'menu';
+  if(/staff|employee|cashier|barista|manager|shift/.test(m))                         return 'staff';
+  if(/login|logout|password|sign in|signed in/.test(m))                              return 'auth';
+  return 'system';
+}
+function nAudit(r) { return { id:parseInt(r.id), msg:r.msg, type:r.type, by:r.done_by, role:r.role||'owner', cat:_inferMobileCat(r), ref:r.reference_id||0, ts:r.created_at }; }
+function nInvLog(r) { return { id:parseInt(r.id), menu_id:parseInt(r.menu_id), action:r.action, qty_chg:r.qty_change, qty_after:r.qty_after, note:r.note||'', by:r.done_by, ts:r.created_at }; }
+
+// ── Date Helpers ──────────────────────────────────────
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const thirtyAgo = () => { const d = new Date(); d.setDate(d.getDate() - 30); return d.toISOString().slice(0, 10); };
+
+// ── State ─────────────────────────────────────────────
+let _uid = 3000;
+const uid = () => ++_uid;
+const now = () => new Date().toISOString().slice(0, 19);
+
+let STAFF = [];
+let STAFF_ARCH = [];
+let MENU = [];
+let MENU_ARCH = [];
+let SALES = [];
+let INV_LOG = [];
+let AUDIT = [];
+let dataLoaded = false;
+
+// ── Chart Data (computed from real sales) ─────────────
+let CHART_DATA = {
+  today:   { labels: [], values: [], range: '' },
+  weekly:  { labels: [], values: [], range: '' },
+  monthly: { labels: [], values: [], range: '' }
+};
+
+function computeChartData(sales) {
+  const completed = sales.filter(s => s.status === 'completed');
+  const nd = new Date();
+  const todayD = todayStr();
+
+  // Today — hourly 7AM to 9PM
+  const hours = [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
+  const todayVals = hours.map(h =>
+    completed.filter(s => s.ts.slice(0,10) === todayD && new Date(s.ts).getHours() === h)
+             .reduce((a, b) => a + Number(b.total), 0)
+  );
+  const todayLabels = hours.map(h => { const p = h >= 12 ? 'PM' : 'AM'; const h12 = h > 12 ? h - 12 : (h === 0 ? 12 : h); return h12 + p; });
+
+  // Weekly — last 7 days
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const weekLabels = [], weekVals = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(nd); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().slice(0, 10);
+    weekLabels.push(dayNames[d.getDay()]);
+    weekVals.push(completed.filter(s => s.ts.slice(0,10) === ds).reduce((a, b) => a + Number(b.total), 0));
+  }
+
+  // Monthly — last 4 weeks buckets
+  const monthVals = [0, 0, 0, 0];
+  const nowMs = nd.getTime();
+  completed.forEach(s => {
+    const diff = Math.floor((nowMs - new Date(s.ts).getTime()) / 86400000);
+    if (diff < 28) { const wk = Math.min(3, Math.floor(diff / 7)); monthVals[3 - wk] += Number(s.total); }
+  });
+
+  return {
+    today:   { labels: todayLabels, values: todayVals,  range: nd.toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' }) },
+    weekly:  { labels: weekLabels,  values: weekVals,   range: 'Last 7 days' },
+    monthly: { labels: ['W1','W2','W3','W4'], values: monthVals, range: 'Last 4 weeks' }
+  };
+}
+
+// ── Data Loading ──────────────────────────────────────
+function showLoader(msg = 'Loading…') {
+  document.getElementById('content').innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:260px;gap:14px;color:var(--tx3)">
+      <svg width="30"height="30"viewBox="0 0 24 24"fill="none"stroke="var(--acc)"stroke-width="2"stroke-linecap="round"style="animation:spin 1s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      <div style="font-size:12px">${msg}</div>
+    </div>`;
+}
+
+async function loadAllData() {
+  showLoader('Syncing with database…');
+  try {
+    const [staffRes, menuRes, salesRes, auditRes] = await Promise.all([
+      api('staff.php',     'GET', null, { action: 'list' }),
+      api('menu.php',      'GET', null, { action: 'list' }),
+      api('sales.php',     'GET', null, { action: 'list', from: thirtyAgo(), to: todayStr(), limit: 500 }),
+      api('audit.php',     'GET', null, { action: 'list', limit: 100 })
+    ]);
+    if (staffRes.success)  STAFF  = staffRes.data.map(nStaff);
+    if (menuRes.success)   MENU   = menuRes.data.map(nMenu);
+    if (salesRes.success)  SALES  = salesRes.data.map(nSale);
+    if (auditRes.success)  AUDIT  = auditRes.data.map(nAudit);
+    CHART_DATA  = computeChartData(SALES);
+    salesFrom   = thirtyAgo();
+    salesTo     = todayStr();
+    dataLoaded  = true;
+  } catch (e) {
+    toast('Error loading data — check API_BASE config', 'error');
+    console.error(e);
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────
+const fmt = n => `₱${Number(n).toFixed(2)}`;
+const fmtT = iso => new Date(iso).toLocaleString('en-PH', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true });
+const fmtD = iso => new Date(iso).toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' });
+const inits = (f, l) => (f[0] + l[0]).toUpperCase();
+const stockLvl = i => i.qty === 0 ? 'out' : i.qty <= i.thresh ? 'low' : 'ok';
+const catLbl = c => ({ 'hot-coffee':'Hot Coffee','iced-coffee':'Iced Coffee','espresso':'Espresso','frappe':'Frappe','tea':'Tea','pastries':'Pastries','beans':'Beans' }[c] || c);
+const escHTML = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+// Audit — writes to DB then updates local state
+async function addAudit(msg, type = 'edit', category = 'system', referenceId = 0) {
+  const done_by = currentUser?.display || 'Owner';
+  const inferredCat = _inferMobileCat({msg, category});
+  const res = await api('audit.php', 'POST', { action:'add', msg, type, done_by, role:'owner', category: inferredCat, reference_id: referenceId });
+  if (res.success) AUDIT.unshift({ id: res.id || uid(), msg, type, by: done_by, role:'owner', cat: inferredCat, ref: referenceId, ts: now() });
+}
+
+let toastT;
+function toast(msg, type = 'info') {
+  clearTimeout(toastT);
+  const el = document.getElementById('toast');
+  const colors = { success:'var(--gr)', error:'var(--rd)', info:'var(--acc)' };
+  el.style.background = 'var(--card2)';
+  el.style.border = `1px solid ${colors[type] || colors.info}`;
+  el.style.color  = colors[type] || colors.info;
+  el.textContent  = msg;
+  el.style.display = 'block';
+  toastT = setTimeout(() => el.style.display = 'none', 2500);
+}
+
+const AVCOLS = ['#8B6E4A','#6B8A5A','#5A6B8B','#8B5A6B','#6B5A8B'];
+function avatarColor(name) { return AVCOLS[(name.charCodeAt(0) + name.charCodeAt(1)) % AVCOLS.length]; }
+function avatarHTML(f, l, active) {
+  const ini = inits(f, l), col = avatarColor(ini);
+  return `<div class="avatar" style="background:${col}"><span>${ini}</span><span class="avatar-dot" style="background:${active?'var(--gr)':'var(--tx3)'}"></span></div>`;
+}
+function badge(text, cls) { return `<span class="badge ${cls}">${escHTML(text)}</span>`; }
+function stockBadge(item) {
+  const l = stockLvl(item);
+  if (l === 'out') return badge('Out','b-red');
+  if (l === 'low') return badge('Low','b-amber');
+  return badge('In Stock','b-green');
+}
+function stockColor(item) {
+  const l = stockLvl(item);
+  return l==='out' ? 'var(--rd)' : l==='low' ? 'var(--am)' : 'var(--gr)';
+}
+function updateAlerts() {
+  const low = MENU.filter(m => m.type === 'stock' && stockLvl(m) !== 'ok');
+  const bellDot = document.getElementById('bell-dot');
+  const invDot  = document.getElementById('inv-dot');
+  if (bellDot) bellDot.style.display = low.length > 0 ? 'block' : 'none';
+  if (invDot)  invDot.style.display  = low.length > 0 ? 'block' : 'none';
+}
+
+// ── Screens ───────────────────────────────────────────
+let currentScreen = 'dashboard';
+let menuCat = 'all';
+let salesFilter = 'all';
+let salesFrom = thirtyAgo(), salesTo = todayStr();
+
+function setScreen(key) {
+  // Always close any open modal/confirm before switching screens
+  // A stale modal-overlay (position:fixed;inset:0) silently blocks all taps
+  closeModal();
+  if (currentScreen === 'menu' && key !== 'menu') menuSearch = '';
+  currentScreen = key;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+  document.getElementById('content').scrollTop = 0;
+  if (key === 'dashboard')  renderDash();
+  else if (key === 'sales') renderSales();
+  else if (key === 'menu')  renderMenu();
+  else if (key === 'inventory') renderInv();
+  else if (key === 'staff') renderStaff();
+  else if (key === 'audit') renderAudit();
+  updateAlerts();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────
+let dashTab = 'weekly';
+function setDashTab(tab) { dashTab = tab; renderDash(); }
+
+function renderDash() {
+  const today = todayStr();
+  const todaySales = SALES.filter(s => s.status === 'completed' && s.ts.startsWith(today));
+  const todayRev   = todaySales.reduce((a, b) => a + Number(b.total), 0);
+  const activeStaff = STAFF.filter(s => s.status === 'active').length;
+  const stock = MENU.filter(m => m.type === 'stock');
+  const low   = stock.filter(i => stockLvl(i) !== 'ok');
+
+  const chart = CHART_DATA[dashTab];
+  if (!chart || !chart.values.length) {
+    document.getElementById('content').innerHTML = `<div class="screen"><div style="text-align:center;padding:60px 0;color:var(--tx3)">Loading…</div></div>`;
+    return;
+  }
+  if (dashTab === 'today') chart.values[chart.values.length - 1] = todayRev || chart.values[chart.values.length - 1];
+  const chartMax   = Math.max(...chart.values) || 1;
+  const chartTotal = chart.values.reduce((a, b) => a + b, 0);
+
+  let statRev, statOrders, statLabel;
+  if (dashTab === 'today') {
+    statRev = todayRev; statOrders = todaySales.length; statLabel = "Today's Revenue";
+  } else if (dashTab === 'weekly') {
+    statRev = CHART_DATA.weekly.values.reduce((a, b) => a + b, 0);
+    statOrders = SALES.filter(s => { const d = new Date(s.ts); return (new Date() - d) / 86400000 < 7; }).length;
+    statLabel = "Weekly Revenue";
+  } else {
+    statRev = CHART_DATA.monthly.values.reduce((a, b) => a + b, 0);
+    statOrders = SALES.filter(s => { const d = new Date(s.ts); return (new Date() - d) / 86400000 < 30; }).length;
+    statLabel = "Monthly Revenue";
+  }
+
+  let alertHTML = '';
+  if (low.length > 0) {
+    const lowCnt = low.filter(i => stockLvl(i) === 'low').length;
+    const outCnt = low.filter(i => stockLvl(i) === 'out').length;
+    alertHTML = `<div class="alert-banner fu">
+      <svg width="15"height="15"viewBox="0 0 24 24"fill="none"stroke="var(--am)"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12"y1="9"x2="12"y2="13"/><line x1="12"y1="17"x2="12.01"y2="17"/></svg>
+      <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--am)">Stock Alert</div>
+      <div style="font-size:11px;color:var(--tx2);margin-top:1px">${lowCnt} low · ${outCnt} out of stock</div></div>
+      <button onclick="setScreen('inventory')" style="background:none;border:none;cursor:pointer;font-size:11px;color:var(--am);font-weight:600;font-family:var(--fb)">View →</button>
+    </div>`;
+  }
+
+  // Line chart SVG generation
+  const svgW = 340, svgH = 90, padL = 4, padR = 4, padT = 10, padB = 22;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const n = chart.values.length;
+  const pts = chart.values.map((v, i) => {
+    const x = padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+    const y = padT + plotH - Math.max((v / chartMax) * plotH, 2);
+    return { x, y, v, lbl: chart.labels[i] };
+  });
+  const polyline = pts.map(p => `${p.x},${p.y}`).join(' ');
+  const areaPath = `M${pts[0].x},${padT + plotH} ` + pts.map(p => `L${p.x},${p.y}`).join(' ') + ` L${pts[n-1].x},${padT + plotH} Z`;
+  const dotsHTML = pts.map((p, i) => {
+    const isActive = dashTab === 'today' ? p.v === Math.max(...chart.values) : i === n - 1;
+    return `<circle cx="${p.x}" cy="${p.y}" r="${isActive ? 5 : 3.5}" fill="${isActive ? '#E4B07A' : '#C8965A'}" stroke="var(--bg)" stroke-width="2" class="chart-dot" data-val="${p.v}" data-lbl="${p.lbl}" data-x="${p.x}" data-y="${p.y}" style="cursor:pointer"/>`;
+  }).join('');
+  const labelsHTML = pts.map(p => `<text x="${p.x}" y="${svgH - 4}" text-anchor="middle" font-size="8" fill="var(--tx3)" font-family="var(--fb)">${p.lbl}</text>`).join('');
+  const barsHTML = `
+    <svg viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" id="line-chart-svg">
+      <defs>
+        <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#C8965A" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#C8965A" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#lineGrad)"/>
+      <polyline points="${polyline}" fill="none" stroke="url(#accentGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <defs>
+        <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#C8965A"/>
+          <stop offset="100%" stop-color="#E4B07A"/>
+        </linearGradient>
+      </defs>
+      ${dotsHTML}
+      ${labelsHTML}
+    </svg>
+    <div class="chart-tooltip" id="chart-tip"></div>`;
+
+  const recentHTML = SALES.slice(0, 4).map(s => `
+    <div class="card-sm" style="display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:13px;font-weight:500;margin-bottom:2px">${escHTML(s.customer)} · #${s.id}</div>
+      <div style="font-size:11px;color:var(--tx3)">${escHTML((s.cashier||'').split(' ')[0])} · ${fmtT(s.ts)}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <span style="font-size:13px;font-weight:700;color:var(--acc2)">${fmt(s.total)}</span>
+        ${badge(s.status, s.status === 'completed' ? 'b-green' : 'b-red')}
+      </div>
+    </div>`).join('');
+
+  const greetH = new Date().getHours();
+  const greet = greetH < 12 ? 'morning' : greetH < 17 ? 'afternoon' : 'evening';
+
+  document.getElementById('content').innerHTML = `
+    <div class="screen">
+      <div class="fu" style="margin-bottom:20px">
+        <div style="font-size:12px;color:var(--tx3);margin-bottom:2px">Good ${greet},</div>
+        <h1 style="font-family:var(--fh);font-size:22px;font-weight:700;line-height:1.2">Triad Dashboard</h1>
+      </div>
+      ${alertHTML}
+      <div class="g2 fu" style="margin-bottom:16px">
+        <div class="stat-card"><div style="display:flex;justify-content:space-between"><span class="stat-label">${statLabel}</span><svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="var(--acc2)"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"opacity=".7"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+          <div class="stat-val" style="color:var(--acc2)">${fmt(statRev)}</div><div class="stat-sub">${statOrders} orders</div></div>
+        <div class="stat-card"><div style="display:flex;justify-content:space-between"><span class="stat-label">Active Staff</span><svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="var(--gr)"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"opacity=".7"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9"cy="7"r="4"/></svg></div>
+          <div class="stat-val" style="color:var(--gr)">${activeStaff}</div><div class="stat-sub">on roster</div></div>
+        <div class="stat-card"><div style="display:flex;justify-content:space-between"><span class="stat-label">Low Stock</span><svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="${low.length>0?'var(--am)':'var(--tx3)'}"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"opacity=".7"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12"y1="9"x2="12"y2="13"/><line x1="12"y1="17"x2="12.01"y2="17"/></svg></div>
+          <div class="stat-val" style="color:${low.length>0?'var(--am)':'var(--tx3)'}">${low.length}</div><div class="stat-sub">${low.filter(i=>stockLvl(i)==='out').length>0?`${low.filter(i=>stockLvl(i)==='out').length} out`:'all fine'}</div></div>
+        <div class="stat-card"><div style="display:flex;justify-content:space-between"><span class="stat-label">Menu Items</span><svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="var(--acc2)"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"opacity=".7"><path d="M17 8h1a4 4 0 010 8h-1"/><path d="M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/><line x1="6"y1="2"x2="6"y2="4"/><line x1="10"y1="2"x2="10"y2="4"/><line x1="14"y1="2"x2="14"y2="4"/></svg></div>
+          <div class="stat-val" style="color:var(--acc2)">${MENU.filter(m=>m.avail).length}</div><div class="stat-sub">available</div></div>
+      </div>
+      <div class="card fu" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div><div style="font-family:var(--fh);font-size:14px;font-weight:600">Revenue</div><div style="font-size:11px;color:var(--tx3);margin-top:1px">${chart.range}</div></div>
+          <div style="font-size:15px;font-weight:700;color:var(--acc2)">${fmt(chartTotal)}</div>
+        </div>
+        <div style="display:flex;gap:6px;background:var(--surf);padding:3px;border-radius:8px;margin-bottom:14px">
+          ${['today','weekly','monthly'].map(t=>`<button onclick="setDashTab('${t}')" style="flex:1;padding:6px 0;border-radius:6px;background:${dashTab===t?'var(--card)':'transparent'};border:${dashTab===t?'1px solid var(--b1)':'1px solid transparent'};color:${dashTab===t?'var(--acc2)':'var(--tx3)'};font-size:11px;font-weight:600;text-transform:capitalize;cursor:pointer;font-family:var(--fb);transition:all .2s">${t}</button>`).join('')}
+        </div>
+        <div id="week-chart">${barsHTML}</div>
+      </div>
+      <div class="fu">
+        <div class="s-head"><span class="s-title">Recent Orders</span><button class="s-btn" onclick="setScreen('sales')">View All</button></div>
+        <div style="display:flex;flex-direction:column;gap:8px">${recentHTML || '<div style="color:var(--tx3);font-size:12px;padding:20px 0;text-align:center">No recent orders</div>'}</div>
+      </div>
+    </div>`;
+
+  // Line chart hover tooltip
+  requestAnimationFrame(() => {
+    const svg = document.getElementById('line-chart-svg');
+    const tip = document.getElementById('chart-tip');
+    if (!svg || !tip) return;
+    const dots = svg.querySelectorAll('.chart-dot');
+    const container = document.getElementById('week-chart');
+    dots.forEach(dot => {
+      const show = (e) => {
+        const val = parseFloat(dot.getAttribute('data-val'));
+        const lbl = dot.getAttribute('data-lbl');
+        const dotX = parseFloat(dot.getAttribute('data-x'));
+        const dotY = parseFloat(dot.getAttribute('data-y'));
+        const svgRect = svg.getBoundingClientRect();
+        const svgViewW = 340, svgViewH = 90;
+        const scaleX = svgRect.width / svgViewW;
+        const scaleY = svgRect.height / svgViewH;
+        const contRect = container.getBoundingClientRect();
+        const tipX = svgRect.left - contRect.left + dotX * scaleX;
+        const tipY = svgRect.top - contRect.top + dotY * scaleY;
+        tip.textContent = `${lbl}: ₱${val.toLocaleString('en-PH', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+        tip.style.left = tipX + 'px';
+        tip.style.top = tipY + 'px';
+        tip.style.display = 'block';
+        dot.setAttribute('r', '6');
+      };
+      const hide = () => {
+        tip.style.display = 'none';
+        const isActive = dot.getAttribute('fill') === '#E4B07A';
+        dot.setAttribute('r', isActive ? '5' : '3.5');
+      };
+      dot.addEventListener('mouseenter', show);
+      dot.addEventListener('mouseleave', hide);
+      dot.addEventListener('touchstart', (e) => { e.preventDefault(); show(e); }, { passive: false });
+      dot.addEventListener('touchend', hide);
+    });
+  });
+}
+
+// ── SALES ─────────────────────────────────────────────
+function renderSales() {
+  const shown = SALES.filter(s => {
+    const d = s.ts.slice(0, 10);
+    if (d < salesFrom || d > salesTo) return false;
+    return salesFilter === 'all' || s.status === salesFilter;
+  });
+  const rev = shown.filter(s => s.status === 'completed').reduce((a, b) => a + Number(b.total), 0);
+  const listHTML = shown.length === 0
+    ? `<div style="text-align:center;padding:40px 0;color:var(--tx3);font-size:13px">No transactions found</div>`
+    : shown.map(s => `
+      <button onclick="openSaleDetail(${s.id})" style="display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--b1);border-left:3px solid ${s.status==='completed'?'var(--gr)':'var(--rd)'};border-radius:var(--r);padding:13px 14px;cursor:pointer;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+          <div><div style="font-size:13px;font-weight:600">${escHTML(s.customer)}</div><div style="font-size:11px;color:var(--tx3);margin-top:1px">#${s.id} · ${fmtT(s.ts)}</div></div>
+          <div style="text-align:right"><div style="font-size:14px;font-weight:700;color:var(--acc2)">${fmt(s.total)}</div>${badge(s.status, s.status==='completed'?'b-green':'b-red')}</div>
+        </div>
+        <div style="display:flex;gap:10px;padding-top:7px;border-top:1px solid var(--b1);font-size:11px;color:var(--tx3)">
+          <span>${escHTML((s.cashier||'').split(' ')[0])}</span><span style="text-transform:capitalize">${s.otype}</span><span style="text-transform:uppercase">${s.pay}</span>
+        </div>
+      </button>`).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="screen">
+      <div class="fu screen-head"><div class="screen-title">Sales</div><div class="screen-sub">${shown.length} transactions</div></div>
+      <div class="date-grid fu">
+        <div><div class="date-lbl">From</div><input type="date" class="date-in" value="${salesFrom}" onchange="salesFrom=this.value;renderSales()"></div>
+        <div><div class="date-lbl">To</div><input type="date" class="date-in" value="${salesTo}" onchange="salesTo=this.value;renderSales()"></div>
+      </div>
+      <div class="g3 fu" style="margin-bottom:10px">
+        <div class="surf-box"><div style="font-size:15px;font-weight:700;color:var(--acc2);line-height:1">${fmt(rev)}</div><div style="font-size:10px;color:var(--tx3);margin-top:4px">Revenue</div></div>
+        <div class="surf-box"><div style="font-size:15px;font-weight:700;color:var(--gr);line-height:1">${shown.filter(s=>s.status==='completed').length}</div><div style="font-size:10px;color:var(--tx3);margin-top:4px">Completed</div></div>
+        <div class="surf-box"><div style="font-size:15px;font-weight:700;color:var(--rd);line-height:1">${shown.filter(s=>s.status==='refunded').length}</div><div style="font-size:10px;color:var(--tx3);margin-top:4px">Refunded</div></div>
+      </div>
+      <div class="tabs fu">
+        <button class="tab ${salesFilter==='all'?'active':''}" onclick="salesFilter='all';renderSales()">All</button>
+        <button class="tab ${salesFilter==='completed'?'active':''}" onclick="salesFilter='completed';renderSales()">Completed</button>
+        <button class="tab ${salesFilter==='refunded'?'active':''}" onclick="salesFilter='refunded';renderSales()">Refunded</button>
+      </div>
+      <div>${listHTML}</div>
+    </div>`;
+}
+
+function openSaleDetail(id) {
+  const s = SALES.find(x => x.id === id);
+  if (!s) return;
+  const itemsHTML = s.items.map(it => `
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1)">
+      <span style="font-size:13px">${escHTML(it.name)} <span style="color:var(--tx3)">×${it.qty}</span></span>
+      <span style="font-size:13px;font-weight:600;color:var(--acc2)">${fmt(it.price * it.qty)}</span>
+    </div>`).join('');
+  const refundBtn = s.status === 'completed'
+    ? `<button class="btn btn-rd btn-full" onclick="confirmRefund(${s.id})"><svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg> Mark as Refunded</button>` : '';
+  showModal(`Order #${s.id}`, `
+    <div style="display:flex;justify-content:space-between;margin-bottom:14px;align-items:flex-start">
+      <div><div style="font-size:15px;font-weight:700">${escHTML(s.customer)}</div><div style="font-size:12px;color:var(--tx3);margin-top:2px">${fmtT(s.ts)}</div></div>
+      ${badge(s.status, s.status==='completed'?'b-green':'b-red')}
+    </div>
+    <div class="detail-grid">
+      <div class="detail-cell"><div class="detail-cell-lbl">Cashier</div><div class="detail-cell-val">${escHTML(s.cashier||'')}</div></div>
+      <div class="detail-cell"><div class="detail-cell-lbl">Type</div><div class="detail-cell-val" style="text-transform:capitalize">${s.otype}</div></div>
+      <div class="detail-cell"><div class="detail-cell-lbl">Payment</div><div class="detail-cell-val" style="text-transform:uppercase">${s.pay}</div></div>
+      <div class="detail-cell"><div class="detail-cell-lbl">Persons</div><div class="detail-cell-val">${s.persons || 1}</div></div>
+    </div>
+    <div style="font-size:11px;font-weight:600;color:var(--tx3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px">Items</div>
+    ${itemsHTML}
+    <div class="surf-box" style="margin-top:14px">
+      <div class="total-row sm"><span>Subtotal</span><span>${fmt(s.sub)}</span></div>
+      <div class="total-row sm"><span>Tax (10%)</span><span>${fmt(s.tax)}</span></div>
+      <div class="total-row big"><span>Total</span><span>${fmt(s.total)}</span></div>
+    </div>`, refundBtn);
+}
+
+function confirmRefund(id) {
+  showConfirm('Mark this sale as refunded? This cannot be undone.', async () => {
+    const res = await api('sales.php', 'POST', { action:'refund', id });
+    if (res.success) {
+      SALES = SALES.map(s => s.id === id ? { ...s, status:'refunded' } : s);
+      await addAudit(`Sale #${id} marked as refunded`, 'edit', 'sales', id);
+      toast('Sale refunded', 'success');
+      closeModal(); renderSales();
+    } else { toast(res.message || 'Refund failed', 'error'); }
+  }, true);
+}
+
+// ── MENU ──────────────────────────────────────────────
+const MENU_CATS = ['hot-coffee','iced-coffee','espresso','frappe','tea','pastries','beans'];
+let menuEditForm = {};
+let menuSearch = '';
+
+function _menuItemsHTML(shown) {
+  if (shown.length === 0) {
+    return `<div style="text-align:center;padding:40px 0;color:var(--tx3);font-size:13px">${menuSearch ? 'No items match your search' : 'No items in this category'}</div>`;
+  }
+  return shown.map(item => {
+    const imgSrc = item.image_path
+      ? (item.image_path.startsWith('http') ? item.image_path : API_BASE.replace('/api','') + '/' + item.image_path)
+      : '';
+    const thumbHTML = imgSrc
+      ? `<img src="${imgSrc}" alt="${escHTML(item.name)}"
+            style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--adim);">`
+      : `<div style="width:52px;height:52px;border-radius:10px;background:var(--adim);display:flex;align-items:center;justify-content:center;color:var(--acc);flex-shrink:0">
+          <svg width="18"height="18"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M17 8h1a4 4 0 010 8h-1"/><path d="M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/><line x1="6"y1="2"x2="6"y2="4"/><line x1="10"y1="2"x2="10"y2="4"/><line x1="14"y1="2"x2="14"y2="4"/></svg>
+        </div>`;
+    return `
+    <div class="card" style="margin-bottom:8px;opacity:${item.avail?1:.55}">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        ${thumbHTML}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHTML(item.name)}</div>
+          <div style="font-size:11px;color:var(--tx3)">${catLbl(item.cat)} · ${item.type==='stock'?'Stock':'Manual'}${item.cost>0?' · Cost: '+fmt(item.cost):''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <span style="font-size:14px;font-weight:700;color:var(--acc2)">${fmt(item.price)}</span>
+          ${badge(item.avail?'On':'Off', item.avail?'b-green':'b-red')}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="act-btn ${item.avail?'act-off':'act-on'}" style="flex:2" onclick="toggleMenuAvail(${item.id})">${item.avail?'Set Off':'Set On'}</button>
+        <button class="act-btn act-acc" style="flex:2" onclick="openMenuEdit(${item.id})">
+          <svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit
+        </button>
+        <button class="act-btn act-gray act-icon" onclick="archiveMenu(${item.id})">
+          <svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1"y="3"width="22"height="5"/><line x1="10"y1="12"x2="14"y2="12"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function _menuFiltered() {
+  const q = menuSearch.trim().toLowerCase();
+  return MENU.filter(m => {
+    const catMatch = menuCat === 'all' || m.cat === menuCat;
+    const searchMatch = !q || m.name.toLowerCase().includes(q) || catLbl(m.cat).toLowerCase().includes(q);
+    return catMatch && searchMatch;
+  });
+}
+
+// Called only when typing — updates list & clear button WITHOUT touching the input
+function updateMenuList() {
+  const shown = _menuFiltered();
+  const listEl = document.getElementById('menu-items-list');
+  const clearEl = document.getElementById('menu-search-clear');
+  if (listEl) listEl.innerHTML = _menuItemsHTML(shown);
+  if (clearEl) clearEl.style.display = menuSearch ? 'flex' : 'none';
+}
+
+function renderMenu() {
+  const shown = _menuFiltered();
+  const chipsHTML = ['all', ...MENU_CATS].map(c =>
+    `<button class="chip ${menuCat===c?'active':'inactive'}" onclick="menuCat='${c}';renderMenu()">${c==='all'?'All':catLbl(c)}</button>`).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="screen">
+      <div class="fu" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div><div class="screen-title">Menu</div><div class="screen-sub">${MENU.filter(m=>m.avail).length} available · ${MENU.length} total</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline-n btn-sm" onclick="openMenuArchive()">Archive</button>
+          <button class="btn btn-acc btn-sm" onclick="openMenuAdd()">
+            <svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2.5"stroke-linecap="round"><line x1="12"y1="5"x2="12"y2="19"/><line x1="5"y1="12"x2="19"y2="12"/></svg> Add
+          </button>
+        </div>
+      </div>
+      <div class="fu" style="position:relative;margin-bottom:12px">
+        <svg style="position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--tx3)" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input
+          id="menu-search-input"
+          type="text"
+          placeholder="Search menu items…"
+          value="${escHTML(menuSearch)}"
+          oninput="menuSearch=this.value;updateMenuList()"
+          style="width:100%;padding:9px 36px 9px 34px;background:var(--surf);border:1px solid var(--b2);border-radius:99px;color:var(--tx);font-size:13px;font-family:var(--fb);-webkit-appearance:none;"
+        >
+        <button id="menu-search-clear" onclick="menuSearch='';document.getElementById('menu-search-input').value='';updateMenuList()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--tx3);display:${menuSearch?'flex':'none'};padding:4px;align-items:center;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="chips hs fu">${chipsHTML}</div>
+      <div id="menu-items-list">${_menuItemsHTML(shown)}</div>
+    </div>`;
+}
+
+async function toggleMenuAvail(id) {
+  const item = MENU.find(m => m.id === id);
+  if (!item) { toast('Item not found — try refreshing', 'error'); return; }
+  const newAvail = !item.avail;
+  const res = await api('menu.php', 'POST', {
+    action:'save', id, name:item.name, category:item.cat, type:item.type,
+    qty:item.qty, threshold:item.thresh, unit:item.unit,
+    price:item.price, cost:item.cost, available:newAvail?1:0, description:item.desc
+  });
+  if (res.success) {
+    MENU = MENU.map(m => m.id === id ? { ...m, avail:newAvail } : m);
+    await addAudit(`${item.name} set ${newAvail?'available':'unavailable'}`, 'edit', 'menu', item.id);
+    toast(newAvail ? 'Now available' : 'Set unavailable', 'info');
+    renderMenu();
+  } else { toast(res.message || 'Update failed', 'error'); }
+}
+
+function archiveMenu(id) {
+  const item = MENU.find(m => m.id === id);
+  if (!item) { toast('Item not found — try refreshing', 'error'); return; }
+  showConfirm(`Archive "${item.name}"? It can be restored later.`, async () => {
+    const res = await api('menu.php', 'POST', { action:'archive', id });
+    if (res.success) {
+      MENU = MENU.filter(m => m.id !== id);
+      await addAudit(`Menu item archived: ${item.name}`, 'remove', 'menu', item.id);
+      toast('Item archived', 'info');
+      closeModal(); renderMenu();
+    } else { toast(res.message || 'Archive failed', 'error'); }
+  });
+}
+
+function buildMenuForm(item = {}) {
+  const isStock = (item.type || 'manual') === 'stock';
+  const imgSrc = item.image_path
+    ? (item.image_path.startsWith('http') ? item.image_path : API_BASE.replace('/api','') + '/' + item.image_path)
+    : '';
+
+  return `
+    <!-- ── Photo Upload ── -->
+    <div class="field">
+      <label>Product Photo</label>
+      <!--
+        Use <label for="mf-img-input"> as the tap target — this is the only reliable
+        way to open a file picker on mobile without programmatic .click() tricks.
+        accept="image/*" alone gives Camera + Gallery options on both iOS and Android.
+      -->
+      <label for="mf-img-input" id="mf-img-label" style="display:block;position:relative;border-radius:10px;overflow:hidden;border:1.5px dashed var(--b1);cursor:pointer;background:var(--surf);-webkit-tap-highlight-color:transparent;">
+        ${imgSrc
+          ? `<img id="mf-img-preview" src="${imgSrc}" alt="Current photo"
+               style="width:100%;height:130px;object-fit:cover;border-radius:8px;display:block;"
+               onerror="this.style.display='none'" />`
+          : `<div id="mf-img-placeholder" style="width:100%;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--tx3);">
+               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+               <span style="font-size:11px;font-weight:600;">No photo yet</span>
+             </div>`
+        }
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:6px;text-align:center;pointer-events:none;">
+          <span style="display:inline-block;background:rgba(0,0,0,.5);color:#fff;font-size:10px;font-weight:700;padding:3px 12px;border-radius:99px;">
+            📷 Tap to ${imgSrc ? 'change' : 'add'} photo
+          </span>
+        </div>
+      </label>
+      <input id="mf-img-input" type="file" accept="image/*"
+             style="display:none;"
+             onchange="previewMenuImg(this)" />
+      <div id="mf-img-meta" style="font-size:10px;color:var(--tx3);margin-top:4px;min-height:14px;"></div>
+    </div>
+
+    <div class="field"><label>Item Name<span class="req">*</span></label><input id="mf-name" value="${escHTML(item.name||'')}" placeholder="e.g. Caramel Latte"></div>
+    <div class="g2">
+      <div class="field"><label>Category</label><select id="mf-cat">${MENU_CATS.map(c=>`<option value="${c}"${item.cat===c?' selected':''}>${catLbl(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Type</label><select id="mf-type" onchange="refreshMenuTypeFields()"><option value="manual"${!isStock?' selected':''}>Manual</option><option value="stock"${isStock?' selected':''}>Stock-tracked</option></select></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label>Price (₱)<span class="req">*</span></label><input id="mf-price" type="number" min="0" step="0.01" value="${item.price||''}"></div>
+      <div class="field"><label>Cost (₱)</label><input id="mf-cost" type="number" min="0" step="0.01" value="${item.cost||''}"></div>
+    </div>
+    <div class="field"><label>Unit</label><select id="mf-unit"><option value="cups"${item.unit==='cups'?' selected':''}>cups</option><option value="shots"${item.unit==='shots'?' selected':''}>shots</option><option value="pcs"${item.unit==='pcs'?' selected':''}>pcs</option><option value="bags"${item.unit==='bags'?' selected':''}>bags</option><option value="bottles"${item.unit==='bottles'?' selected':''}>bottles</option></select></div>
+    <div id="stock-fields" style="display:${isStock?'block':'none'}">
+      <div class="g2">
+        <div class="field"><label>Qty</label><input id="mf-qty" type="number" min="0" value="${item.qty||0}" oninput="document.getElementById('mf-qty-err').textContent=''"><div id="mf-qty-err" class="err"></div></div>
+        <div class="field"><label>Low Stock At</label><input id="mf-thresh" type="number" min="0" value="${item.thresh||0}"></div>
+      </div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="mf-desc" rows="2">${escHTML(item.desc||'')}</textarea></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+      <div class="toggle ${(item.avail!==false)?'on':'off'}" id="mf-avail-toggle" onclick="toggleFormAvail()"><div class="toggle-knob"></div></div>
+      <span id="mf-avail-lbl" style="font-size:12px;color:var(--tx2)">${(item.avail!==false)?'Available for ordering':'Not available'}</span>
+    </div>`;
+}
+
+// Live preview when user picks a photo
+function previewMenuImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const metaEl = document.getElementById('mf-img-meta');
+
+  // Validate type
+  if (!file.type.startsWith('image/')) {
+    if (metaEl) metaEl.textContent = '⚠ Please choose an image file.';
+    input.value = '';
+    return;
+  }
+  // Validate size (max 5 MB)
+  if (file.size > 5 * 1024 * 1024) {
+    if (metaEl) metaEl.textContent = '⚠ File too large — max 5 MB.';
+    input.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const label = document.getElementById('mf-img-label');
+    if (!label) return;
+
+    // Remove placeholder if present
+    const placeholder = document.getElementById('mf-img-placeholder');
+    if (placeholder) placeholder.remove();
+
+    // Update or create the preview image
+    let img = document.getElementById('mf-img-preview');
+    if (img) {
+      img.src = ev.target.result;
+    } else {
+      img = document.createElement('img');
+      img.id = 'mf-img-preview';
+      img.alt = 'Preview';
+      img.style.cssText = 'width:100%;height:130px;object-fit:cover;border-radius:8px;display:block;';
+      label.insertBefore(img, label.firstChild);
+    }
+    img.src = ev.target.result;
+
+    // Update the hint text
+    const hint = label.querySelector('span');
+    if (hint) hint.textContent = '📷 Tap to change photo';
+
+    // Show file info
+    const kb = (file.size / 1024).toFixed(0);
+    if (metaEl) metaEl.textContent = `✅ ${file.name} · ${kb} KB — ready to upload`;
+  };
+  reader.readAsDataURL(file);
+}
+
+let menuFormAvail = true;
+function toggleFormAvail() {
+  menuFormAvail = !menuFormAvail;
+  document.getElementById('mf-avail-toggle').className = `toggle ${menuFormAvail?'on':'off'}`;
+  document.getElementById('mf-avail-lbl').textContent = menuFormAvail ? 'Available for ordering' : 'Not available';
+}
+function refreshMenuTypeFields() {
+  const sf = document.getElementById('stock-fields');
+  if (sf) sf.style.display = document.getElementById('mf-type').value === 'stock' ? 'block' : 'none';
+}
+function openMenuAdd() {
+  menuFormAvail = true; menuEditForm = {};
+  showModal('Add Menu Item', buildMenuForm(),
+    `<div class="btn-row"><button class="btn btn-outline-n btn-full" onclick="closeModal()">Cancel</button><button class="btn btn-acc btn-full" onclick="saveMenu()">Save Item</button></div>`);
+}
+function openMenuEdit(id) {
+  const item = MENU.find(m => m.id === id);
+  if (!item) { toast('Item not found — try refreshing', 'error'); return; }
+  menuFormAvail = item.avail; menuEditForm = item;
+  showModal('Edit Item', buildMenuForm(item),
+    `<div class="btn-row"><button class="btn btn-outline-n btn-full" onclick="closeModal()">Cancel</button><button class="btn btn-acc btn-full" onclick="saveMenu(${id})">Save Item</button></div>`);
+}
+
+async function saveMenu(editId) {
+  const name  = document.getElementById('mf-name').value.trim();
+  const price = parseFloat(document.getElementById('mf-price').value);
+  if (!name)            { toast('Item name is required', 'error'); return; }
+  if (!price || price <= 0) { toast('Valid price required', 'error'); return; }
+
+  const category    = document.getElementById('mf-cat').value;
+  const type        = document.getElementById('mf-type').value;
+  const cost        = parseFloat(document.getElementById('mf-cost').value) || 0;
+  const unit        = document.getElementById('mf-unit').value;
+  let qty;
+  if (type === 'stock') {
+    const qtyRaw = document.getElementById('mf-qty').value;
+    const qtyParsed = parseInt(qtyRaw);
+    if (qtyRaw === '' || isNaN(qtyParsed) || qtyParsed < 0 || !Number.isInteger(Number(qtyRaw))) {
+      const qtyErr = document.getElementById('mf-qty-err');
+      if (qtyErr) qtyErr.textContent = 'Valid quantity required';
+      toast('Valid quantity required', 'error');
+      return;
+    }
+    qty = qtyParsed;
+  } else {
+    qty = 999;
+  }
+  const threshold   = parseInt(document.getElementById('mf-thresh')?.value) || 0;
+  const description = document.getElementById('mf-desc').value;
+  const available   = menuFormAvail ? 1 : 0;
+  const imgFile     = document.getElementById('mf-img-input')?.files[0] || null;
+
+  // Show uploading state on the meta label
+  const metaEl = document.getElementById('mf-img-meta');
+  if (imgFile && metaEl) metaEl.textContent = '⏳ Uploading photo…';
+
+  let res;
+  if (imgFile) {
+    // Use FormData so the image file is sent as multipart
+    const fd = new FormData();
+    fd.append('action',      'save');
+    fd.append('id',          editId || 0);
+    fd.append('name',        name);
+    fd.append('price',       price);
+    fd.append('category',    category);
+    fd.append('type',        type);
+    fd.append('cost',        cost);
+    fd.append('unit',        unit);
+    fd.append('qty',         qty);
+    fd.append('threshold',   threshold);
+    fd.append('description', description);
+    fd.append('available',   available);
+    fd.append('image',       imgFile, imgFile.name);
+    res = await apiForm('menu.php', fd);
+  } else {
+    // No new image — plain JSON is fine
+    res = await api('menu.php', 'POST', {
+      action:'save', id:editId||0, name, price, category, type, cost, unit, qty, threshold, description, available
+    });
+  }
+
+  if (res.success) {
+    const newImagePath = res.image_path || (editId ? MENU.find(m=>m.id===editId)?.image_path : null);
+    if (editId) {
+      MENU = MENU.map(m => m.id === editId
+        ? { ...m, name, cat:category, type, cost, unit, qty, thresh:threshold, desc:description, avail:menuFormAvail, price, image_path: newImagePath || m.image_path }
+        : m);
+      await addAudit(`Menu item updated: ${name}${imgFile?' (photo updated)':''}`, 'edit', 'menu', editId);
+      toast(imgFile ? 'Item & photo updated ✅' : 'Item updated', 'success');
+    } else {
+      MENU.push(nMenu({ id:res.id, name, category, type, qty, threshold, unit, price, cost, available:menuFormAvail, description, image_path: newImagePath }));
+      await addAudit(`Menu item added: ${name}${imgFile?' (with photo)':''}`, 'add', 'menu', res.id);
+      toast(imgFile ? 'Item added with photo ✅' : 'Item added', 'success');
+    }
+    closeModal(); renderMenu();
+  } else {
+    if (metaEl) metaEl.textContent = '❌ Upload failed — try a smaller image.';
+    toast(res.message || 'Save failed', 'error');
+  }
+}
+
+async function openMenuArchive() {
+  showModal('Menu Archive', '<div style="text-align:center;padding:20px;color:var(--tx3);font-size:12px">Loading…</div>');
+  const res = await api('menu.php', 'GET', null, { action:'archive' });
+  if (!res.success) { toast('Failed to load archive','error'); return; }
+  MENU_ARCH = res.data.map(nMenuArch);
+  const rows = MENU_ARCH.length === 0
+    ? `<div style="text-align:center;padding:30px 0;color:var(--tx3);font-size:13px">Archive is empty</div>`
+    : MENU_ARCH.map(a => `
+      <div class="arch-item">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <div><div style="font-size:13px;font-weight:600">${escHTML(a.name)}</div><div style="font-size:11px;color:var(--tx3)">${catLbl(a.cat)} · ${fmt(a.price)}</div></div>
+          <div style="font-size:10px;color:var(--tx3)">${fmtD(a.archived_on)}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="act-btn act-on" style="flex:1" onclick="restoreMenu(${a.id})"><svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg> Restore</button>
+          <button class="act-btn act-off" style="flex:1" onclick="deleteMenuArch(${a.id})"><svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg> Delete</button>
+        </div>
+      </div>`).join('');
+  const mb = document.querySelector('#modal-root .modal-body');
+  if (mb) mb.innerHTML = rows;
+}
+
+async function restoreMenu(archId) {
+  const res = await api('menu.php', 'POST', { action:'restore', id:archId });
+  if (res.success) {
+    const a = MENU_ARCH.find(x => x.id === archId);
+    if (a) { MENU.push(nMenu({ id:res.new_id, name:a.name, category:a.cat, type:a.type, qty:a.qty, threshold:a.thresh, unit:a.unit, price:a.price, cost:a.cost, available:0, description:a.desc })); MENU_ARCH = MENU_ARCH.filter(x => x.id !== archId); await addAudit(`Menu item restored: ${a.name}`, 'add', 'menu'); }
+    toast('Item restored', 'success'); closeModal(); renderMenu();
+  } else { toast(res.message || 'Restore failed', 'error'); }
+}
+
+function deleteMenuArch(archId) {
+  showConfirm('Permanently delete this item? This cannot be undone.', async () => {
+    const res = await api('menu.php', 'POST', { action:'delete', id:archId });
+    if (res.success) { MENU_ARCH = MENU_ARCH.filter(x => x.id !== archId); toast('Deleted','info'); closeModal(); openMenuArchive(); }
+    else { toast(res.message || 'Delete failed', 'error'); }
+  }, true);
+}
+
+// ── INVENTORY ─────────────────────────────────────────
+function renderInv() {
+  const items = MENU.filter(m => m.type === 'stock');
+  const inCnt = items.filter(i => stockLvl(i) === 'ok').length;
+  const lowCnt = items.filter(i => stockLvl(i) === 'low').length;
+  const outCnt = items.filter(i => stockLvl(i) === 'out').length;
+  const itemsHTML = items.map(item => {
+    const lvl = stockLvl(item);
+    const pct = Math.min(Math.round((item.qty / (Math.max(item.thresh * 3, 1))) * 100), 100);
+    const sc = lvl==='out'?'var(--rd)':lvl==='low'?'var(--am)':'var(--gr)';
+    const borderCol = lvl==='out'?'rgba(224,82,82,.3)':lvl==='low'?'rgba(240,160,48,.25)':'var(--b1)';
+    return `
+      <div style="background:var(--card);border:1px solid ${borderCol};border-radius:var(--r);padding:14px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+          <div><div style="font-size:13px;font-weight:600">${escHTML(item.name)}</div><div style="font-size:11px;color:var(--tx3);margin-top:1px">${catLbl(item.cat)} · Cost: ${fmt(item.cost)}</div></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span style="font-size:16px;font-weight:700;color:${sc}">${item.qty}<span style="font-size:11px;font-weight:400;margin-left:3px">${item.unit}</span></span>
+            ${stockBadge(item)}
+          </div>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%;background:${sc}"></div></div>
+        <div style="font-size:11px;color:var(--tx3);margin-bottom:10px">Threshold: ${item.thresh} ${item.unit}</div>
+        <div style="display:flex;gap:6px">
+          <button class="act-btn act-acc" style="flex:2" onclick="openRestock(${item.id})">Restock</button>
+          <button class="act-btn act-off" style="flex:2" onclick="confirmSetOut(${item.id})">Set Out</button>
+          <button class="act-btn act-gray act-icon" onclick="openInvLog(${item.id})">
+            <svg width="16"height="16"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16"y1="13"x2="8"y2="13"/><line x1="16"y1="17"x2="8"y2="17"/></svg>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('content').innerHTML = `
+    <div class="screen">
+      <div class="fu screen-head"><div class="screen-title">Inventory</div><div class="screen-sub">Beans &amp; Pastries</div></div>
+      <div class="g3 fu" style="margin-bottom:14px">
+        <div class="surf-box" style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--gr)">${inCnt}</div><div style="font-size:10px;color:var(--tx3);margin-top:2px">In Stock</div></div>
+        <div class="surf-box" style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--am)">${lowCnt}</div><div style="font-size:10px;color:var(--tx3);margin-top:2px">Low</div></div>
+        <div class="surf-box" style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--rd)">${outCnt}</div><div style="font-size:10px;color:var(--tx3);margin-top:2px">Out</div></div>
+      </div>
+      <div>${itemsHTML}</div>
+    </div>`;
+}
+
+function openRestock(id) {
+  const item = MENU.find(m => m.id === id);
+  if (!item) { toast('Item not found — try refreshing', 'error'); return; }
+  showModal(`Restock: ${item.name}`, `
+    <div class="surf-box" style="display:flex;justify-content:space-between;margin-bottom:14px">
+      <span style="font-size:12px;color:var(--tx3)">Current Stock</span>
+      <span style="font-size:14px;font-weight:700;color:${stockColor(item)}">${item.qty} ${item.unit}</span>
+    </div>
+    <div class="field"><label>Qty to Add (${item.unit})<span class="req">*</span></label><input id="rst-qty" type="number" min="1" placeholder="Enter quantity" oninput="document.getElementById('rst-qty-err').textContent=''"><div id="rst-qty-err" class="err"></div></div>
+    <div class="field"><label>New Cost Price (₱) — optional</label><input id="rst-cost" type="number" min="0" step="0.01" placeholder="${item.cost||0}"></div>
+    <div class="field"><label>Note</label><textarea id="rst-note" rows="2" placeholder="e.g. Weekly delivery from supplier"></textarea></div>`,
+    `<div class="btn-row"><button class="btn btn-outline-n btn-full" onclick="closeModal()">Cancel</button><button class="btn btn-gr btn-full" onclick="doRestock(${id})">Confirm Restock</button></div>`);
+}
+
+async function doRestock(id) {
+  const q = parseInt(document.getElementById('rst-qty').value);
+  if (!q || q <= 0) {
+    const errEl = document.getElementById('rst-qty-err');
+    if (errEl) errEl.textContent = 'Valid quantity required';
+    toast('Valid quantity required', 'error');
+    return;
+  }
+  const cost = parseFloat(document.getElementById('rst-cost').value) || null;
+  const note = document.getElementById('rst-note').value;
+  const done_by = currentUser?.display || 'Owner';
+  const payload = { action:'restock', id, qty:q, note, done_by };
+  if (cost) payload.cost = cost;
+  const res = await api('inventory.php', 'POST', payload);
+  if (res.success) {
+    const item = MENU.find(m => m.id === id);
+    const nq = res.new_qty !== undefined ? res.new_qty : (item.qty + q);
+    MENU = MENU.map(m => m.id===id ? { ...m, qty:nq, avail:true, ...(cost?{cost}:{}) } : m);
+    INV_LOG.unshift({ id:uid(), menu_id:id, action:'restock', qty_chg:q, qty_after:nq, note, by:done_by, ts:now() });
+    await addAudit(`Inventory restocked: ${item.name} +${q} ${item.unit}`, 'add', 'inventory', item.id);
+    toast(`Restocked +${q} ${item.unit}`, 'success');
+    closeModal(); renderInv(); updateAlerts();
+  } else { toast(res.message || 'Restock failed', 'error'); }
+}
+
+function confirmSetOut(id) {
+  const item = MENU.find(m => m.id === id);
+  if (!item) { toast('Item not found — try refreshing', 'error'); return; }
+  showConfirm(`Set "${item.name}" out of stock? Qty becomes 0.`, async () => {
+    const done_by = currentUser?.display || 'Owner';
+    const res = await api('inventory.php', 'POST', { action:'set_out', id, done_by });
+    if (res.success) {
+      MENU = MENU.map(m => m.id===id ? { ...m, qty:0, avail:false } : m);
+      INV_LOG.unshift({ id:uid(), menu_id:id, action:'set_out', qty_chg:0, qty_after:0, note:'Manually set out of stock', by:done_by, ts:now() });
+      await addAudit(`${item.name} marked out of stock`, 'edit', 'inventory', item.id);
+      toast('Marked out of stock', 'info');
+      closeModal(); renderInv(); updateAlerts();
+    } else { toast(res.message || 'Failed', 'error'); }
+  }, true);
+}
+
+async function openInvLog(id) {
+  const item = MENU.find(m => m.id === id);
+  if (!item) { toast('Item not found — try refreshing', 'error'); return; }
+  showModal(`Log: ${item.name}`, '<div style="text-align:center;padding:20px;color:var(--tx3);font-size:12px">Loading…</div>');
+  const res = await api('inventory.php', 'GET', null, { action:'log', id });
+  const logs = res.success ? res.data.map(nInvLog) : [];
+  const rows = logs.length === 0
+    ? `<div style="text-align:center;padding:30px 0;color:var(--tx3);font-size:13px">No entries yet</div>`
+    : logs.map(l => `
+      <div class="log-row" style="margin-bottom:8px">
+        <div class="log-icon" style="background:${l.action==='restock'?'var(--grdim)':'var(--rddim)'};color:${l.action==='restock'?'var(--gr)':'var(--rd)'}">
+          ${l.action==='restock' ? '<svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2.5"stroke-linecap="round"><line x1="12"y1="5"x2="12"y2="19"/><line x1="5"y1="12"x2="19"y2="12"/></svg>' : '<svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12"y1="9"x2="12"y2="13"/><line x1="12"y1="17"x2="12.01"y2="17"/></svg>'}
+        </div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:600;margin-bottom:2px">${l.action==='restock'?`+${l.qty_chg} ${item.unit}`:l.action.replace('_',' ')}</div>
+          <div style="font-size:11px;color:var(--tx3)">${escHTML(l.note||'—')}</div>
+          <div style="font-size:10px;color:var(--tx3);margin-top:3px">by ${escHTML(l.by)} · ${fmtT(l.ts)} · After: ${l.qty_after}</div>
+        </div>
+      </div>`).join('');
+  const mb = document.querySelector('#modal-root .modal-body');
+  if (mb) mb.innerHTML = rows;
+}
+
+// ── STAFF ─────────────────────────────────────────────
+const ROLES = ['Barista','Cashier','Shift Lead','Manager'];
+let staffFormAvail = true, showPinVisible = false;
+
+function renderStaff() {
+  const active = STAFF.filter(s => s.status === 'active').length;
+  const inactive = STAFF.filter(s => s.status === 'inactive').length;
+  const roleGrid = ROLES.map(r => `
+    <div class="surf-box" style="text-align:center">
+      <div style="font-size:16px;font-weight:700;color:var(--acc2)">${STAFF.filter(s=>s.role===r).length}</div>
+      <div style="font-size:9px;color:var(--tx3);margin-top:1px;line-height:1.2">${r}</div>
+    </div>`).join('');
+  const listHTML = STAFF.map(s => `
+    <div class="card" style="margin-bottom:8px">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        ${avatarHTML(s.first, s.last, s.status==='active')}
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;margin-bottom:2px">
+            <span style="font-size:14px;font-weight:600">${escHTML(s.first)} ${escHTML(s.last)}</span>
+            ${badge(s.role,'b-accent')}
+          </div>
+          <div style="font-size:11px;color:var(--tx3);margin-bottom:10px">${escHTML(s.schedule||'No schedule')}</div>
+          <div style="display:flex;gap:6px">
+            <button class="act-btn ${s.status==='active'?'act-on':'act-gray'}" style="flex:2" onclick="toggleStaff(${s.id})">${s.status==='active'?'Active':'Inactive'}</button>
+            <button class="act-btn act-acc" style="flex:2" onclick="openStaffEdit(${s.id})">
+              <svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit
+            </button>
+            <button class="act-btn act-gray" style="flex:2" onclick="openStaffDetail(${s.id})">Details</button>
+            <button class="act-btn act-gray act-icon" onclick="archiveStaff(${s.id})">
+              <svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1"y="3"width="22"height="5"/><line x1="10"y1="12"x2="14"y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+  document.getElementById('content').innerHTML = `
+    <div class="screen">
+      <div class="fu" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div><div class="screen-title">Staff</div><div class="screen-sub">${active} active · ${inactive} inactive</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline-n btn-sm" onclick="openStaffArchive()">Archive</button>
+          <button class="btn btn-acc btn-sm" onclick="openStaffAdd()">
+            <svg width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2.5"stroke-linecap="round"><line x1="12"y1="5"x2="12"y2="19"/><line x1="5"y1="12"x2="19"y2="12"/></svg> Add
+          </button>
+        </div>
+      </div>
+      <div class="g4 fu" style="margin-bottom:14px">${roleGrid}</div>
+      <div>${listHTML}</div>
+    </div>`;
+}
+
+async function toggleStaff(id) {
+  const s = STAFF.find(x => x.id === id);
+  if (!s) { toast('Staff not found — try refreshing', 'error'); return; }
+  const res = await api('staff.php', 'POST', { action:'toggle_status', id });
+  if (res.success) {
+    STAFF = STAFF.map(x => x.id===id ? { ...x, status:res.new_status } : x);
+    await addAudit(`Staff status: ${s.first} ${s.last} → ${res.new_status}`, 'edit', 'staff', id);
+    toast(`Set ${res.new_status}`, 'info'); renderStaff();
+  } else { toast(res.message || 'Update failed', 'error'); }
+}
+
+function archiveStaff(id) {
+  const s = STAFF.find(x => x.id === id);
+  if (!s) { toast('Staff not found — try refreshing', 'error'); return; }
+  showConfirm(`Archive ${s.first} ${s.last}? They can be restored later.`, async () => {
+    const res = await api('staff.php', 'POST', { action:'archive', id });
+    if (res.success) {
+      STAFF = STAFF.filter(x => x.id !== id);
+      await addAudit(`Staff archived: ${s.first} ${s.last}`, 'remove', 'staff', id);
+      toast('Archived', 'info'); closeModal(); renderStaff();
+    } else { toast(res.message || 'Archive failed', 'error'); }
+  });
+}
+
+const SCHEDULES = ['Mon–Fri · 7AM–3PM','Mon–Fri · 3PM–11PM','Tue–Sat · 7AM–3PM','Wed–Sun · 7AM–3PM','Weekends Only'];
+
+function buildStaffForm(s = {}) {
+  showPinVisible = false;
+  const schedOpts = SCHEDULES.map(sc => `<option value="${escHTML(sc)}"${s.schedule===sc?' selected':''}>${escHTML(sc)}</option>`).join('');
+  return `
+    <div class="g2">
+      <div class="field"><label>First Name<span class="req">*</span></label><input id="sf-first" value="${escHTML(s.first||'')}"></div>
+      <div class="field"><label>Last Name<span class="req">*</span></label><input id="sf-last" value="${escHTML(s.last||'')}"></div>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <div style="position:relative">
+        <input id="sf-email" type="email" value="${escHTML(s.email||'')}" placeholder="name@triadcoffee.com" oninput="validateEmailDomain(this)">
+        <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--tx3);pointer-events:none">@triadcoffee.com</span>
+      </div>
+      <div id="sf-email-err" style="font-size:11px;color:var(--rd);margin-top:4px;display:none">Must be a @triadcoffee.com email</div>
+    </div>
+    <div class="field"><label>Phone</label><input id="sf-phone" type="tel" inputmode="numeric" value="${escHTML(s.phone||'')}" placeholder="09123456789" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+    <div class="g2">
+      <div class="field"><label>Role</label><select id="sf-role">${ROLES.map(r=>`<option value="${r}"${s.role===r?' selected':''}>${r}</option>`).join('')}</select></div>
+      <div class="field"><label>Status</label><select id="sf-status"><option value="active"${s.status!=='inactive'?' selected':''}>Active</option><option value="inactive"${s.status==='inactive'?' selected':''}>Inactive</option></select></div>
+    </div>
+    <div class="field">
+      <label>PIN (4 digits)</label>
+      <div class="pin-wrap">
+        <input id="sf-pin" type="password" value="${escHTML(s.pin||'')}" placeholder="0000" maxlength="4">
+        <button type="button" class="pin-eye" onclick="togglePin()">
+          <svg id="pin-eye-icon" width="14"height="14"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12"cy="12"r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="field"><label>Schedule</label><select id="sf-sched">${schedOpts}</select></div>
+    <div class="field"><label>Date Joined</label><input id="sf-joined" type="date" value="${s.joined||new Date().toISOString().slice(0,10)}"></div>`;
+}
+
+function togglePin() {
+  showPinVisible = !showPinVisible;
+  const input = document.getElementById('sf-pin');
+  if (input) input.type = showPinVisible ? 'text' : 'password';
+  const icon = document.getElementById('pin-eye-icon');
+  if (icon) icon.innerHTML = showPinVisible
+    ? `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1"y1="1"x2="23"y2="23"/>`
+    : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12"cy="12"r="3"/>`;
+}
+function openStaffAdd() {
+  showModal('Add Staff', buildStaffForm(),
+    `<div class="btn-row"><button class="btn btn-outline-n btn-full" onclick="closeModal()">Cancel</button><button class="btn btn-acc btn-full" onclick="saveStaff()">Save</button></div>`);
+}
+function openStaffEdit(id) {
+  const s = STAFF.find(x => x.id === id);
+  if (!s) { toast('Staff not found — try refreshing', 'error'); return; }
+  showModal('Edit Staff', buildStaffForm(s),
+    `<div class="btn-row"><button class="btn btn-outline-n btn-full" onclick="closeModal()">Cancel</button><button class="btn btn-acc btn-full" onclick="saveStaff(${id})">Save</button></div>`);
+}
+function validateEmailDomain(input) {
+  const errEl = document.getElementById('sf-email-err');
+  if (!errEl) return;
+  const v = input.value.trim();
+  errEl.style.display = (v && !v.endsWith('@triadcoffee.com')) ? 'block' : 'none';
+}
+
+async function saveStaff(editId) {
+  const first = document.getElementById('sf-first').value.trim();
+  const last  = document.getElementById('sf-last').value.trim();
+  const pin   = document.getElementById('sf-pin').value.trim();
+  const emailVal = document.getElementById('sf-email').value.trim();
+  if (!first || !last) { toast('First and last name required','error'); return; }
+  if (emailVal && !emailVal.endsWith('@triadcoffee.com')) { toast('Email must be @triadcoffee.com','error'); return; }
+  if (pin && !/^\d{4}$/.test(pin)) { toast('PIN must be 4 digits','error'); return; }
+  const data = {
+    action:'save', id:editId||0, first, last,
+    email:    emailVal,
+    phone:    document.getElementById('sf-phone').value.trim(),
+    role:     document.getElementById('sf-role').value,
+    status:   document.getElementById('sf-status').value,
+    pin:      pin || '0000',
+    schedule: document.getElementById('sf-sched').value.trim(),
+    joined:   document.getElementById('sf-joined').value,
+  };
+  const res = await api('staff.php', 'POST', data);
+  if (res.success) {
+    if (editId) {
+      STAFF = STAFF.map(s => s.id===editId ? { ...s, first, last, email:data.email, phone:data.phone, role:data.role, status:data.status, pin:data.pin, schedule:data.schedule, joined:data.joined } : s);
+      await addAudit(`Staff updated: ${first} ${last}`, 'edit', 'staff');
+      toast('Staff updated', 'success');
+    } else {
+      STAFF.push(nStaff({ id:res.id, first_name:first, last_name:last, email:data.email, phone:data.phone, role:data.role, pin:data.pin, schedule:data.schedule, status:data.status, joined_date:data.joined }));
+      await addAudit(`Staff added: ${first} ${last} (${data.role})`, 'add', 'staff');
+      toast('Staff added', 'success');
+    }
+    closeModal(); renderStaff();
+  } else { toast(res.message || 'Save failed', 'error'); }
+}
+
+function openStaffDetail(id) {
+  const s = STAFF.find(x => x.id === id);
+  if (!s) { toast('Staff not found — try refreshing', 'error'); return; }
+  showModal('Staff Details', `
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">
+      ${avatarHTML(s.first, s.last, s.status==='active')}
+      <div><div style="font-size:16px;font-weight:700">${escHTML(s.first)} ${escHTML(s.last)}</div><div style="font-size:12px;color:var(--tx3)">${escHTML(s.role)}</div></div>
+    </div>
+    ${[['Email',s.email||'—'],['Phone',s.phone||'—'],['Schedule',s.schedule||'—'],['Status',s.status],['Joined',fmtD(s.joined)]].map(([l,v])=>`
+      <div class="info-row"><span class="info-lbl">${l}</span><span class="info-val" style="text-transform:capitalize">${escHTML(v)}</span></div>`).join('')}
+  `);
+}
+
+async function openStaffArchive() {
+  showModal('Staff Archive', '<div style="text-align:center;padding:20px;color:var(--tx3);font-size:12px">Loading…</div>');
+  const res = await api('staff.php', 'GET', null, { action:'archive' });
+  if (!res.success) { toast('Failed to load archive','error'); return; }
+  STAFF_ARCH = res.data.map(nStaffArch);
+  const rows = STAFF_ARCH.length === 0
+    ? `<div style="text-align:center;padding:30px 0;color:var(--tx3);font-size:13px">Archive is empty</div>`
+    : STAFF_ARCH.map(a => `
+      <div class="arch-item">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center">
+          <div><div style="font-size:13px;font-weight:600">${escHTML(a.first)} ${escHTML(a.last)}</div><div style="font-size:11px;color:var(--tx3)">${escHTML(a.role)} · Archived ${fmtD(a.archived_on)}</div></div>
+          ${badge(a.status, a.status==='active'?'b-green':'b-gray')}
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="act-btn act-on" style="flex:1" onclick="restoreStaff(${a.id})"><svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg> Restore</button>
+          <button class="act-btn act-off" style="flex:1" onclick="deleteStaffArch(${a.id})"><svg width="13"height="13"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg> Delete</button>
+        </div>
+      </div>`).join('');
+  const mb = document.querySelector('#modal-root .modal-body');
+  if (mb) mb.innerHTML = rows;
+}
+
+async function restoreStaff(archId) {
+  const res = await api('staff.php', 'POST', { action:'restore', id:archId });
+  if (res.success) {
+    const a = STAFF_ARCH.find(x => x.id === archId);
+    if (a) { STAFF.push(nStaff({ id:res.new_id, first_name:a.first, last_name:a.last, email:a.email, phone:a.phone, role:a.role, pin:a.pin, schedule:a.schedule, status:'inactive', joined_date:a.joined })); STAFF_ARCH = STAFF_ARCH.filter(x => x.id !== archId); await addAudit(`Staff restored: ${a.first} ${a.last}`, 'add', 'staff'); }
+    toast('Staff restored', 'success'); closeModal(); renderStaff();
+  } else { toast(res.message || 'Restore failed', 'error'); }
+}
+
+function deleteStaffArch(archId) {
+  showConfirm('Permanently delete this staff record?', async () => {
+    const res = await api('staff.php', 'POST', { action:'delete', id:archId });
+    if (res.success) { STAFF_ARCH = STAFF_ARCH.filter(x => x.id !== archId); toast('Deleted','info'); closeModal(); openStaffArchive(); }
+    else { toast(res.message || 'Delete failed', 'error'); }
+  }, true);
+}
+
+// ── AUDIT ─────────────────────────────────────────────
+let _auditSearch = '', _auditType = 'all', _auditRole = 'all', _auditCat = 'all';
+
+function _auditCatMeta(cat) {
+  const m = {sales:{i:'🧾',c:'#2563eb'},inventory:{i:'📦',c:'#d97706'},menu:{i:'☕',c:'#c8501a'},staff:{i:'👥',c:'#7c3aed'},auth:{i:'🔑',c:'#0e7490'},system:{i:'⚙️',c:'#6b7280'}};
+  return m[cat] || {i:'📋',c:'#6b7280'};
+}
+
+function _filterAudit() {
+  return AUDIT.filter(l => {
+    const isStaff = l.role === 'staff';
+    if (_auditRole === 'staff' && !isStaff) return false;
+    if (_auditRole === 'owner' && isStaff) return false;
+    if (_auditType !== 'all' && l.type !== _auditType) return false;
+    if (_auditCat !== 'all' && l.cat !== _auditCat) return false;
+    if (_auditSearch) {
+      const q = _auditSearch.toLowerCase();
+      if (!l.msg.toLowerCase().includes(q) && !l.by.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderAudit() {
+  const tc = {add:'var(--gr)', edit:'var(--acc2)', remove:'var(--rd)'};
+  const tb = {add:'var(--grdim)', edit:'var(--adim)', remove:'var(--rddim)'};
+
+  // Stats
+  const total      = AUDIT.length;
+  const staffCount = AUDIT.filter(l => l.role === 'staff').length;
+  const ownerCount = total - staffCount;
+  const addCnt     = AUDIT.filter(l => l.type === 'add').length;
+  const editCnt    = AUDIT.filter(l => l.type === 'edit').length;
+  const rmCnt      = AUDIT.filter(l => l.type === 'remove').length;
+
+  // Category pills for filter bar
+  const cats = ['all','sales','inventory','menu','staff','auth','system'];
+  const catPills = cats.map(cat => {
+    const active = _auditCat === cat;
+    const cm = _auditCatMeta(cat);
+    const label = cat === 'all' ? '🗂 All' : `${cm.i} ${cat.charAt(0).toUpperCase()+cat.slice(1)}`;
+    return `<button onclick="_auditCat='${cat}';renderAudit()" style="white-space:nowrap;padding:4px 10px;border-radius:99px;border:1.5px solid ${active?cm.c:'var(--b1)'};background:${active?cm.c+'22':'var(--card)'};color:${active?cm.c:'var(--tx3)'};font-size:10px;font-weight:700;cursor:pointer;font-family:var(--fb)">${label}</button>`;
+  }).join('');
+
+  // Filtered rows
+  const filtered = _filterAudit();
+
+  const rows = filtered.map(l => {
+    const isStaff = l.role === 'staff';
+    const cm = _auditCatMeta(l.cat || 'system');
+    const typeIcon = l.type==='add'
+      ? '<svg width="11"height="11"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2.5"stroke-linecap="round"><line x1="12"y1="5"x2="12"y2="19"/><line x1="5"y1="12"x2="19"y2="12"/></svg>'
+      : l.type==='remove'
+        ? '<svg width="11"height="11"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>'
+        : '<svg width="11"height="11"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+    const typeCl = l.type==='add'?'var(--gr)':l.type==='remove'?'var(--rd)':'var(--acc2)';
+    const typeBg = l.type==='add'?'var(--grdim)':l.type==='remove'?'var(--rddim)':'var(--adim)';
+    return `
+    <div class="log-row" style="background:${isStaff?'rgba(200,80,26,.05)':'var(--card)'};border:1px solid ${isStaff?'rgba(200,80,26,.25)':'var(--b1)'};border-radius:10px;margin-bottom:8px;${isStaff?'border-left:3px solid #c8501a;':''}" >
+      <div class="log-icon" style="background:${typeBg};color:${typeCl}">${typeIcon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:500;margin-bottom:4px;line-height:1.4">${escHTML(l.msg)}</div>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <span style="font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;background:${typeBg};color:${typeCl}">${l.type.toUpperCase()}</span>
+          <span style="font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;background:${cm.c}18;color:${cm.c}">${cm.i} ${(l.cat||'system').toUpperCase()}</span>
+          ${isStaff ? `<span style="font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;background:rgba(200,80,26,.12);color:#c8501a">🧑‍🍳 ${escHTML(l.by)}</span>` : `<span style="font-size:9px;color:var(--tx3)">👑 ${escHTML(l.by)}</span>`}
+          <span style="font-size:9px;color:var(--tx3);margin-left:auto">${fmtT(l.ts)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="screen">
+      <div class="fu screen-head" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
+          <div>
+            <div class="screen-title">Staff Activity Monitor</div>
+            <div class="screen-sub">${filtered.length} of ${total} entries</div>
+          </div>
+          <button onclick="exportAuditCSV()" style="padding:5px 10px;border-radius:8px;border:1.5px solid var(--b1);background:var(--card);color:var(--tx2);font-size:10px;font-weight:700;cursor:pointer;font-family:var(--fb)">📥 CSV</button>
+        </div>
+
+
+      </div>
+
+      <!-- Search -->
+      <div style="padding:0 0 8px">
+        <input type="text" placeholder="🔍 Search actions or staff name…" value="${escHTML(_auditSearch)}"
+          oninput="_auditSearch=this.value;renderAudit()"
+          style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1.5px solid var(--b1);background:var(--card);color:var(--tx1);font-size:12px;font-family:var(--fb)"/>
+      </div>
+
+      <!-- Role & Type filters -->
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+        ${[['all','👤 All'],['staff','🧑‍🍳 Staff'],['owner','👑 Owner']].map(([v,l])=>`
+          <button onclick="_auditRole='${v}';renderAudit()" style="padding:4px 10px;border-radius:99px;border:1.5px solid ${_auditRole===v?'var(--acc)':'var(--b1)'};background:${_auditRole===v?'var(--adim)':'var(--card)'};color:${_auditRole===v?'var(--acc2)':'var(--tx3)'};font-size:10px;font-weight:700;cursor:pointer;font-family:var(--fb)">${l}</button>`).join('')}
+        ${[['all','All Types'],['add','➕ Add'],['edit','✏️ Edit'],['remove','🗑 Remove']].map(([v,l])=>`
+          <button onclick="_auditType='${v}';renderAudit()" style="padding:4px 10px;border-radius:99px;border:1.5px solid ${_auditType===v?'#d97706':'var(--b1)'};background:${_auditType===v?'rgba(217,119,6,.1)':'var(--card)'};color:${_auditType===v?'#d97706':'var(--tx3)'};font-size:10px;font-weight:700;cursor:pointer;font-family:var(--fb)">${l}</button>`).join('')}
+      </div>
+
+      <!-- Category filter pills -->
+      <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:10px;margin-bottom:2px">${catPills}</div>
+
+      <!-- Entries -->
+      <div>${rows || '<div style="text-align:center;padding:30px;color:var(--tx3);font-size:13px">No entries match your filters</div>'}</div>
+    </div>`;
+}
+
+function exportAuditCSV() {
+  if (!AUDIT.length) { toast('No audit entries to export', 'error'); return; }
+  const rows = [['Time','Done By','Role','Type','Category','Message']];
+  AUDIT.forEach(l => {
+    rows.push([
+      `"${fmtT(l.ts)}"`,
+      `"${l.by}"`,
+      `"${l.role||'owner'}"`,
+      `"${l.type}"`,
+      `"${l.cat||'system'}"`,
+      `"${(l.msg||'').replace(/"/g,"'")}"`
+    ]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'TriadCoffee_AuditLog_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  toast('Audit log exported!');
+}
+
+// ── NOTIFICATION ──────────────────────────────────────
+let notifOpen = false;
+function toggleNotif() {
+  notifOpen = !notifOpen;
+  const drop = document.getElementById('notif-drop');
+  if (notifOpen) {
+    const low = MENU.filter(m => m.type === 'stock' && stockLvl(m) !== 'ok');
+    const rows = low.length === 0
+      ? `<div style="font-size:12px;color:var(--tx3)">All stock levels are fine</div>`
+      : low.map(i => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--b1)"><span style="font-size:12px">${escHTML(i.name)}</span>${stockBadge(i)}</div>`).join('');
+    drop.innerHTML = `
+      <div style="font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:10px">Stock Alerts (${low.length})</div>
+      ${rows}
+      <button onclick="closeNotif();setScreen('inventory')" style="margin-top:10px;width:100%;padding:7px;background:var(--adim);border:none;border-radius:6px;color:var(--acc2);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--fb)">View Inventory</button>`;
+    drop.style.display = 'block';
+  } else { drop.style.display = 'none'; }
+}
+function closeNotif() { notifOpen = false; document.getElementById('notif-drop').style.display = 'none'; }
+
+// ── MODAL ─────────────────────────────────────────────
+function showModal(title, body, footer = '') {
+  closeModal();
+  const div = document.createElement('div');
+  div.id = 'modal-root'; div.className = 'modal-overlay';
+  div.innerHTML = `
+    <div class="modal-bg" onclick="closeModal()"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span class="modal-title">${escHTML(title)}</span>
+        <button class="modal-close" onclick="closeModal()"><svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"><line x1="18"y1="6"x2="6"y2="18"/><line x1="6"y1="6"x2="18"y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">${body}</div>
+      ${footer ? `<div class="modal-footer">${footer}</div>` : ''}
+    </div>`;
+  document.body.appendChild(div);
+}
+function closeModal() {
+  const el = document.getElementById('modal-root'); if (el) el.remove();
+  const el2 = document.getElementById('confirm-root'); if (el2) el2.remove();
+}
+
+// ── CONFIRM ───────────────────────────────────────────
+function showConfirm(msg, onOk, danger = false) {
+  const existing = document.getElementById('confirm-root');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.id = 'confirm-root'; div.className = 'confirm-overlay';
+  div.innerHTML = `
+    <div class="confirm-bg" onclick="closeConfirm()"></div>
+    <div class="confirm-box">
+      <div class="confirm-msg">${escHTML(msg)}</div>
+      <div class="btn-row">
+        <button class="btn btn-neutral btn-full" onclick="closeConfirm()">Cancel</button>
+        <button class="btn ${danger?'btn-rd':'btn-acc'} btn-full" id="confirm-ok">${danger?'Delete':'Confirm'}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(div);
+  document.getElementById('confirm-ok').addEventListener('click', () => { closeConfirm(); onOk(); });
+}
+function closeConfirm() { const el = document.getElementById('confirm-root'); if (el) el.remove(); }
+
+// ── AUTH ──────────────────────────────────────────────
+let currentUser = null;
+
+function toggleLoginPw(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon  = document.getElementById(iconId);
+  const showing = input.type === 'text';
+  input.type = showing ? 'password' : 'text';
+  icon.innerHTML = showing
+    ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+    : '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+}
+
+// ── PIN BOXES ─────────────────────────────────────────
+function _pinCollect() {
+  return [0,1,2,3].map(i => (document.getElementById('pin-'+i)||{value:''}).value).join('');
+}
+function _pinClear() {
+  [0,1,2,3].forEach(i => { const b = document.getElementById('pin-'+i); if(b) b.value=''; });
+  document.getElementById('l-password').value = '';
+  const first = document.getElementById('pin-0'); if(first) first.focus();
+}
+function pinBoxInput(idx, el) {
+  // Only allow digits
+  el.value = el.value.replace(/\D/g,'').slice(-1);
+  document.getElementById('login-err').textContent = '';
+  const pin = _pinCollect();
+  document.getElementById('l-password').value = pin;
+  if (el.value && idx < 3) {
+    document.getElementById('pin-'+(idx+1)).focus();
+  }
+  if (pin.length === 4) { setTimeout(doLogin, 80); }
+}
+function pinBoxKey(idx, e) {
+  if (e.key === 'Backspace') {
+    const el = document.getElementById('pin-'+idx);
+    if (el.value) { el.value = ''; }
+    else if (idx > 0) { const prev = document.getElementById('pin-'+(idx-1)); prev.value=''; prev.focus(); }
+    document.getElementById('l-password').value = _pinCollect();
+  } else if (e.key === 'ArrowLeft' && idx > 0) {
+    document.getElementById('pin-'+(idx-1)).focus();
+  } else if (e.key === 'ArrowRight' && idx < 3) {
+    document.getElementById('pin-'+(idx+1)).focus();
+  } else if (e.key === 'Enter') {
+    doLogin();
+  }
+}
+// Keep these stubs so doLogout reset still works
+function _pinUpdateDots() {}
+function pinPress() {}
+function pinBack() {}
+
+async function doLogin() {
+  const btn   = document.getElementById('login-submit');
+  const errEl = document.getElementById('login-err');
+  errEl.textContent = '';
+  btn.textContent = 'Signing in…';
+  btn.disabled = true;
+  try {
+    const username = document.getElementById('l-username').value.trim();
+    const password = document.getElementById('l-password').value;
+    if (!username || !password) { errEl.textContent = 'Please enter your username and 4-digit PIN.'; return; }
+
+    // Call the web system API
+    const res = await api('auth.php', 'POST', { action:'owner_login', username, password });
+    if (res.success) {
+      const display = (res.role === 'owner') ? 'Owner' : (res.username || username);
+      loginSuccess({ role: res.role || 'owner', username: res.username || username, display });
+      return;
+    }
+    errEl.textContent = res.message || 'Incorrect PIN.';
+    // Clear PIN so user can try again
+    _pinClear();
+  } catch (e) {
+    errEl.textContent = 'Connection error — is XAMPP running? Check API_BASE.';
+  } finally {
+    btn.textContent = 'Sign In';
+    btn.disabled = false;
+  }
+}
+
+async function loginSuccess(user) {
+  currentUser = user;
+  // Persist session so page refresh doesn't kick the user back to login
+  sessionStorage.setItem('triad_owner_user', JSON.stringify(user));
+  const initials = user.display.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  document.getElementById('user-avatar-initials').textContent = initials;
+  document.getElementById('user-name').textContent = user.display;
+  document.getElementById('login-screen').style.display = 'none';
+  // Log owner login to audit trail
+  api('audit.php', 'POST', { action:'add', msg:`Owner logged in: ${user.display}`, type:'edit', done_by:user.display, role:'owner', category:'auth' }).catch(()=>{});
+  // Load live data then render dashboard
+  await loadAllData();
+  updateAlerts();
+  renderDash();
+  // Start polling audit log every 20 seconds so owner sees staff actions in real time
+  startAuditPoll();
+}
+
+let _auditPollTimer = null;
+function startAuditPoll() {
+  if (_auditPollTimer) clearInterval(_auditPollTimer);
+  _auditPollTimer = setInterval(async () => {
+    try {
+      const res = await api('audit.php', 'GET', null, { action:'list', limit:200 });
+      if (res.success && res.data.length) {
+        const prevLen = AUDIT.length;
+        AUDIT = res.data.map(nAudit);
+        // Show toast for new staff actions
+        if (AUDIT.length > prevLen) {
+          const newest = AUDIT[0];
+          if (newest && newest.role === 'staff') {
+            const cm = _auditCatMeta(newest.cat || 'system');
+            toast(`${cm.i} ${newest.by}: ${newest.msg}`, 'info');
+          }
+        }
+        // Refresh the audit screen if it's currently active
+        const activeScreen = document.querySelector('[data-key].active');
+        if (activeScreen?.dataset?.key === 'audit') renderAudit();
+      }
+    } catch(e) {}
+  }, 20000);
+}
+
+function confirmLogout() { showConfirm('Sign out of Triad Owner Dashboard?', doLogout); }
+
+function doLogout() {
+  // Stop audit polling
+  if (_auditPollTimer) { clearInterval(_auditPollTimer); _auditPollTimer = null; }
+  // Reset audit filters
+  _auditSearch = ''; _auditType = 'all'; _auditRole = 'all'; _auditCat = 'all';
+  currentUser = null;
+  // Clear persisted session so login screen shows after logout
+  sessionStorage.removeItem('triad_owner_user');
+  STAFF = []; MENU = []; SALES = []; INV_LOG = []; AUDIT = []; dataLoaded = false;
+  CHART_DATA = { today:{labels:[],values:[],range:''}, weekly:{labels:[],values:[],range:''}, monthly:{labels:[],values:[],range:''} };
+  closeModal(); closeNotif();
+  ['l-username'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  _pinClear();
+  document.getElementById('login-err').textContent = '';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ── INIT ──────────────────────────────────────────────
+
+// Restore session on page refresh — if the user was logged in before
+// the refresh, resume their session instead of showing the login screen.
+window.addEventListener('load', async function() {
+  updateAlerts();
+  try {
+    const saved = sessionStorage.getItem('triad_owner_user');
+    if (saved) {
+      const user = JSON.parse(saved);
+      // Silently resume session (skip audit log on restore)
+      currentUser = user;
+      const initials = user.display.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+      document.getElementById('user-avatar-initials').textContent = initials;
+      document.getElementById('user-name').textContent = user.display;
+      document.getElementById('login-screen').style.display = 'none';
+      await loadAllData();
+      updateAlerts();
+      renderDash();
+      startAuditPoll();
+    }
+  } catch(e) {
+    // Corrupted session data — clear it and show login
+    sessionStorage.removeItem('triad_owner_user');
+  }
+});
+</script>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="22"height="22"viewBox="0 0 24 24"fill="none"stroke="#fff"stroke-width="1.8"stroke-linecap="round"stroke-linejoin="round"><path d="M17 8h1a4 4 0 010 8h-1"/><path d="M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/><line x1="6"y1="2"x2="6"y2="4"/><line x1="10"y1="2"x2="10"y2="4"/><line x1="14"y1="2"x2="14"y2="4"/></svg>
+    </div>
+    <div class="login-brand">Triad Coffee</div>
+    <div class="login-sub">Owner Dashboard</div>
+
+    <!-- Unified Form -->
+    <div class="login-field">
+      <label>Username or Email</label>
+      <input id="l-username" type="text" placeholder="Email" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('l-password').focus()">
+    </div>
+    <div class="login-field">
+      <label>4-Digit PIN</label>
+      <!-- Hidden input keeps the combined value for doLogin() -->
+      <input id="l-password" type="hidden" value="">
+      <div class="pin-boxes">
+        <input class="pin-box" id="pin-0" type="password" inputmode="numeric" maxlength="1" autocomplete="off" oninput="pinBoxInput(0,this)" onkeydown="pinBoxKey(0,event)" onfocus="this.select()">
+        <input class="pin-box" id="pin-1" type="password" inputmode="numeric" maxlength="1" autocomplete="off" oninput="pinBoxInput(1,this)" onkeydown="pinBoxKey(1,event)" onfocus="this.select()">
+        <input class="pin-box" id="pin-2" type="password" inputmode="numeric" maxlength="1" autocomplete="off" oninput="pinBoxInput(2,this)" onkeydown="pinBoxKey(2,event)" onfocus="this.select()">
+        <input class="pin-box" id="pin-3" type="password" inputmode="numeric" maxlength="1" autocomplete="off" oninput="pinBoxInput(3,this)" onkeydown="pinBoxKey(3,event)" onfocus="this.select()">
+      </div>
+      <div class="pin-box-hint">Click above and type your 4-digit PIN</div>
+    </div>
+
+    <div id="login-err" class="login-err"></div>
+    <button class="login-btn" id="login-submit" onclick="doLogin()">Sign In</button>
+
+    <div class="login-hint">
+      Enter your 4-digit PIN to sign in
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
